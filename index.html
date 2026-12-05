@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Evaluación del Estado Nutricio — Guía de Estudio para May</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg); color: var(--text); margin: 0;
+      padding: 16px 16px 135px 16px;
+      line-height: 1.55;
+    }
+    .contenedor { max-width: 960px; margin: 0 auto; }
+
+    /* Control de pantallas */
+    .vista { display: none; animation: fadeIn 0.3s ease; }
+    .vista.activa { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =====================================================================
+       ANIMACIONES DEL MAPACHE INTERACTIVO + FIGURITAS DE FESTEJO
+       ===================================================================== */
+    .mapache-svg { overflow: visible; transition: transform 0.3s ease; display: block; }
+    .mapache-cuerpo { transform-origin: 60px 95px; animation: respirar 3s ease-in-out infinite; }
+    .mapache-cola { transform-origin: 35px 88px; animation: moverCola 2.4s ease-in-out infinite; }
+    .mapache-parpado { transform-origin: 60px 46px; animation: parpadear 4.5s infinite; }
+    .mapache-brazo-der { transform-origin: 82px 68px; }
+    .mapache-brazo-izq { transform-origin: 38px 68px; }
+    .mapache-cabeza { transform-origin: 60px 55px; }
+
+    /* Estado 1: Saludando */
+    .state-wave .mapache-brazo-der { animation: saludarBrazo 1s ease-in-out infinite; }
+    .state-wave .mapache-cuerpo { animation: reboteSuave 1.5s ease-in-out infinite; }
+
+    /* Estado 2: Estudiando / Atento */
+    .state-study .mapache-cabeza { animation: asentirCabeza 3s ease-in-out infinite; }
+
+    /* Estado 3: Pensando / Duda */
+    .state-think .mapache-cabeza { animation: inclinarCabeza 1.8s ease-in-out infinite; }
+    .state-think .mapache-brazo-izq { animation: rascarCabeza 1.4s ease-in-out infinite; }
+
+    /* Estado 4: Celebrando acierto (Salta + brazos arriba + figuritas) */
+    .state-celebrate { animation: saltoCelebracion 0.55s ease-in-out infinite; }
+    .state-celebrate .mapache-brazo-der { animation: brazoArribaDer 0.55s ease-in-out infinite; }
+    .state-celebrate .mapache-brazo-izq { animation: brazoArribaIzq 0.55s ease-in-out infinite; }
+    .state-celebrate .mapache-cola { animation: moverCola 0.35s ease-in-out infinite; }
+
+    /* Estado 5: Animando tras error ("¡Vamos, tú puedes!") */
+    .state-encourage .mapache-cabeza { animation: animoCabeza 1.4s ease-in-out infinite; }
+    .state-encourage .mapache-brazo-der { animation: animoPata 0.8s ease-in-out infinite; }
+
+    @keyframes respirar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
+    @keyframes moverCola { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(12deg); } }
+    @keyframes parpadear { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+    @keyframes saludarBrazo { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(-70deg); } }
+    @keyframes reboteSuave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes asentirCabeza { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+    @keyframes inclinarCabeza { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+    @keyframes rascarCabeza { 0%, 100% { transform: rotate(35deg); } 50% { transform: rotate(55deg); } }
+    @keyframes saltoCelebracion { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.04); } }
+    @keyframes brazoArribaDer { 0%, 100% { transform: rotate(-55deg); } 50% { transform: rotate(-88deg); } }
+    @keyframes brazoArribaIzq { 0%, 100% { transform: rotate(55deg); } 50% { transform: rotate(88deg); } }
+    @keyframes animoCabeza { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    @keyframes animoPata { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(-55deg); } }
+
+    /* Partículas / Figuritas de festejo alrededor del mapache */
+    .avatar-contenedor {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .particula-festejo {
+      position: absolute;
+      font-size: 1.15rem;
+      pointer-events: none;
+      animation: flotarFestejo 1.1s ease-out forwards;
+      z-index: 10;
+    }
+    @keyframes flotarFestejo {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(25deg); }
+    }
+
+    /* =====================================================================
+       RECUADRO FLOTANTE PERSISTENTE DEL MAPACHE (PC Y CELULAR)
+       ===================================================================== */
+    .mapache-dock {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--primary);
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.22);
+      max-width: 390px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .mapache-dock.oculto-en-bienvenida { display: none; }
+    .mapache-dock.modo-celebrar {
+      border-color: var(--success);
+      box-shadow: 0 10px 30px rgba(5, 150, 105, 0.28);
+    }
+    .mapache-dock.modo-animo {
+      border-color: var(--warning);
+      box-shadow: 0 10px 30px rgba(217, 119, 6, 0.25);
+    }
+    .mapache-recuadro-avatar {
+      width: 74px;
+      height: 74px;
+      background: linear-gradient(145deg, #eef2ff, #e0f2fe);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .mapache-recuadro-avatar:hover { transform: scale(1.05); }
+    .mapache-dock-texto { font-size: 0.84rem; line-height: 1.38; color: var(--text); }
+    .mapache-dock-titulo { font-weight: 700; color: var(--primary); display: block; margin-bottom: 2px; font-size: 0.87rem; }
+    .btn-mini-duda {
+      margin-top: 6px;
+      background: var(--warning-soft);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-mini-duda:hover { background: #fde68a; }
+
+    /* =====================================================================
+       PANTALLA 0: BIENVENIDA PERSONALIZADA PARA MAY
+       ===================================================================== */
+    .welcome-card {
+      background: var(--card); border-radius: 26px; padding: 34px 26px;
+      border: 2px solid var(--primary-soft); text-align: center;
+      box-shadow: 0 12px 35px rgba(79, 70, 229, 0.1); margin-top: 12px;
+    }
+    .welcome-mapache-box {
+      width: 148px; height: 148px; margin: 0 auto 16px;
+      background: linear-gradient(145deg, #eef2ff, #e0f2fe);
+      border: 2px solid #c7d2fe;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.14); cursor: pointer;
+    }
+    .welcome-badge {
+      display: inline-block; background: var(--primary-soft); color: var(--primary);
+      font-weight: 700; padding: 6px 16px; border-radius: 999px; font-size: 0.86rem; margin-bottom: 10px;
+    }
+    .welcome-card h1 { margin: 0 0 14px; font-size: 1.85rem; color: #0f172a; }
+    .welcome-bubble {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 18px 22px; max-width: 660px; margin: 0 auto 24px; text-align: left;
+      font-size: 1rem; color: var(--text);
+    }
+    .btn-empezar-may {
+      background: linear-gradient(135deg, #4f46e5, #3730a3); color: #fff;
+      border: none; padding: 16px 34px; border-radius: 14px; font-size: 1.1rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(79,70,229,0.28);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-empezar-may:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(79,70,229,0.35); }
+
+    /* =====================================================================
+       BARRA SUPERIOR Y MAPA DE CAPÍTULOS
+       ===================================================================== */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 18px; background: var(--card); padding: 12px 16px;
+      border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+    .btn-sec {
+      background: #fff; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      font-size: 0.9rem;
+    }
+    .btn-sec:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .hero-progreso {
+      background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+      color: #fff; border-radius: 20px; padding: 24px; margin-bottom: 22px;
+      box-shadow: 0 10px 25px rgba(79,70,229,0.18);
+    }
+    .hero-progreso h2 { margin: 0 0 6px; font-size: 1.5rem; }
+    .barra-progreso-wrap {
+      background: rgba(255,255,255,0.22); border-radius: 999px; height: 12px; overflow: hidden; margin-top: 8px;
+    }
+    .barra-progreso-fill { background: #34d399; height: 100%; width: 0%; transition: width 0.4s ease; }
+
+    .grid-capitulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .card-cap-inicio {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .card-cap-inicio:hover:not(.bloqueado) {
+      border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,70,229,0.08);
+    }
+    .card-cap-inicio.bloqueado { opacity: 0.65; background: #f8fafc; }
+    .badge-estado {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .badge-disp { background: var(--primary-soft); color: var(--primary); }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-lock { background: #e2e8f0; color: var(--muted); }
+
+    .btn-primario {
+      background: var(--primary); color: #fff; border: none; padding: 12px 18px;
+      border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; transition: 0.2s;
+    }
+    .btn-primario:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primario:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    /* =====================================================================
+       LECCIÓN VISUAL DEL CAPÍTULO
+       ===================================================================== */
+    .tarjeta-estudio {
+      background: var(--card); border-radius: 22px; padding: 24px;
+      border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+    }
+    .bloque-visual {
+      background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 16px;
+      padding: 18px; margin: 18px 0;
+    }
+    .flujo-grid {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px;
+    }
+    .nodo {
+      background: #fff; border: 2px solid var(--primary); border-radius: 12px;
+      padding: 10px 14px; text-align: center; font-weight: 600; min-width: 135px;
+      box-shadow: 0 2px 6px rgba(79,70,229,0.07); font-size: 0.92rem;
+    }
+    .flecha { font-size: 1.25rem; color: var(--primary); font-weight: bold; }
+
+    .cuadro-analogia {
+      background: #fffbeb; border-left: 5px solid #f59e0b; border-radius: 12px;
+      padding: 16px 18px; margin: 18px 0;
+    }
+    .cuadro-tecnico {
+      background: var(--primary-soft); border-left: 5px solid var(--primary);
+      border-radius: 12px; padding: 16px 18px; margin: 18px 0;
+    }
+    .cuadro-clinico {
+      background: var(--success-soft); border-left: 5px solid var(--success);
+      border-radius: 12px; padding: 16px 18px; margin: 18px 0;
+    }
+    .cuadro-interactivo {
+      background: var(--accent-soft); border: 1.5px solid #7dd3fc;
+      border-radius: 14px; padding: 16px 18px; margin: 18px 0;
+    }
+    .calc-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .calc-row input, .calc-row select {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid #bae6fd; font-size: 0.95rem;
+    }
+
+    .tabla-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0; border-radius: 10px; }
+    table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 0.88rem; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th { background: var(--primary-soft); color: var(--primary); }
+
+    .acciones-capitulo {
+      display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; padding-top: 20px;
+      border-top: 2px solid var(--border);
+    }
+    .btn-no-entendi {
+      flex: 1; min-width: 220px; background: var(--warning-soft); color: #92400e;
+      border: 2px solid #f59e0b; padding: 14px 18px; border-radius: 12px;
+      font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-no-entendi:hover { background: #fde68a; }
+    .btn-ya-entendi {
+      flex: 1.4; min-width: 240px; background: var(--success); color: #fff;
+      border: none; padding: 14px 18px; border-radius: 12px;
+      font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-ya-entendi:hover { background: #047857; }
+
+    /* =====================================================================
+       CONVERSACIÓN INTERACTIVA CON EL MAPACHE + ENVÍO DIRECTO A ALEKEY
+       ===================================================================== */
+    .panel-refuerzo {
+      display: none; margin-top: 20px; background: #fff; border: 2px solid #f59e0b;
+      border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px rgba(245,158,11,0.14);
+    }
+    .panel-refuerzo.abierto { display: block; }
+
+    .chat-conversacion {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .burbuja {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      animation: fadeIn 0.25s ease;
+    }
+    .burbuja-mapache {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+    .burbuja-may {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .burbuja-autor {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.85;
+    }
+
+    .chips-rapidos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip-preg {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip-preg:hover { background: #e0e7ff; }
+
+    .chat-input-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .chat-input-row input {
+      flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.95rem;
+    }
+    .chat-input-row input:focus { outline: none; border-color: var(--primary); }
+
+    .barra-enviar-alekey {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-whatsapp-alekey {
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-whatsapp-alekey:hover { background: var(--whatsapp-hover); }
+
+    /* =====================================================================
+       QUIZ INTERACTIVO UNO A UNO CON FEEDBACK INSTANTÁNEO
+       ===================================================================== */
+    .tarjeta-quiz {
+      background: var(--card); border-radius: 22px; padding: 24px;
+      border: 2px solid var(--primary); box-shadow: 0 6px 24px rgba(79,70,229,0.08);
+    }
+    .quiz-hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; background: #f8fafc; border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-weight: 700; font-size: 0.9rem;
+    }
+    .quiz-barra-wrap {
+      background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-bottom: 18px;
+    }
+    .quiz-barra-fill {
+      background: linear-gradient(90deg, var(--primary), #10b981);
+      height: 100%; width: 10%; transition: width 0.35s ease;
+    }
+
+    /* Escenario grande del Mapache dentro del Quiz */
+    .quiz-escenario-mapache {
+      display: flex; align-items: center; gap: 16px;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      border: 2px solid #c7d2fe; border-radius: 18px;
+      padding: 14px 18px; margin-bottom: 18px;
+      transition: all 0.25s ease;
+    }
+    .quiz-escenario-mapache.esc-acierto {
+      background: linear-gradient(135deg, #d1fae5, #ecfdf5);
+      border-color: var(--success);
+    }
+    .quiz-escenario-mapache.esc-error {
+      background: linear-gradient(135deg, #fef3c7, #fffbeb);
+      border-color: var(--warning);
+    }
+    .quiz-avatar-grande {
+      width: 92px; height: 92px; background: #ffffff;
+      border: 1.5px solid #c7d2fe; border-radius: 20px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.1);
+    }
+    .quiz-globo-texto { font-size: 0.96rem; font-weight: 600; color: var(--text); }
+
+    .pregunta-unica-box {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 18px;
+    }
+    .opcion-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 13px 15px; margin: 9px 0; background: #ffffff;
+      border: 2px solid var(--border); border-radius: 12px;
+      font-size: 0.96rem; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .opcion-btn:hover:not(:disabled) {
+      border-color: var(--primary); background: var(--primary-soft); transform: translateX(3px);
+    }
+    .opcion-btn:disabled { cursor: default; }
+    .opcion-letra {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft);
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .opcion-btn.correcta {
+      background: var(--success-soft) !important;
+      border-color: var(--success) !important;
+      color: #065f46 !important;
+    }
+    .opcion-btn.correcta .opcion-letra { background: var(--success); color: #fff; }
+    .opcion-btn.incorrecta {
+      background: var(--danger-soft) !important;
+      border-color: var(--danger) !important;
+      color: #991b1b !important;
+    }
+    .opcion-btn.incorrecta .opcion-letra { background: var(--danger); color: #fff; }
+
+    .feedback-inmediato {
+      display: none; margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+      font-size: 0.93rem; animation: fadeIn 0.25s ease;
+    }
+    .feedback-inmediato.ok {
+      background: var(--success-soft); border-left: 5px solid var(--success); color: #065f46;
+    }
+    .feedback-inmediato.mal {
+      background: var(--warning-soft); border-left: 5px solid var(--warning); color: #92400e;
+    }
+
+    .btn-siguiente-preg {
+      display: none; margin-top: 16px; background: var(--primary); color: #fff;
+      border: none; padding: 14px 22px; border-radius: 12px; font-weight: 700;
+      font-size: 1rem; cursor: pointer; width: 100%; transition: 0.2s;
+    }
+    .btn-siguiente-preg:hover { background: var(--primary-hover); }
+
+    .resultado-final-card {
+      text-align: center; padding: 22px 16px; border-radius: 16px;
+    }
+
+    /* =====================================================================
+       ADAPTACIÓN COMPLETA PARA CELULAR (<= 640px)
+       ===================================================================== */
+    @media (max-width: 640px) {
+      body { padding: 12px 12px 135px 12px; }
+      .welcome-card { padding: 24px 16px; }
+      .welcome-card h1 { font-size: 1.48rem; }
+      .welcome-bubble { padding: 15px 16px; font-size: 0.94rem; }
+      .btn-empezar-may { width: 100%; padding: 14px 20px; font-size: 1.02rem; }
+      .tarjeta-estudio, .tarjeta-quiz { padding: 18px 14px; border-radius: 18px; }
+      .nodo { min-width: 110px; font-size: 0.84rem; padding: 8px 10px; }
+      .flecha { font-size: 1rem; }
+      .burbuja { max-width: 94%; font-size: 0.88rem; }
+      .quiz-escenario-mapache { padding: 12px; gap: 12px; }
+      .quiz-avatar-grande { width: 76px; height: 76px; }
+      .quiz-globo-texto { font-size: 0.88rem; }
+
+      .mapache-dock {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        max-width: none;
+        padding: 8px 12px;
+        border-radius: 18px;
+        gap: 10px;
+      }
+      .mapache-recuadro-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+      }
+      .mapache-dock-texto { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- RECUADRO PERSISTENTE DEL MAPACHE (SIEMPRE VISIBLE EN PC Y CELULAR)    -->
+<!-- ===================================================================== -->
+<div class="mapache-dock oculto-en-bienvenida" id="mapache-dock">
+  <div class="mapache-recuadro-avatar avatar-contenedor" id="mapache-dock-avatar" onclick="tocarMapache()" title="Tócame para recibir un tip"></div>
+  <div class="mapache-dock-texto">
+    <span class="mapache-dock-titulo" id="mapache-dock-titulo">🦝 Tu Guía de Estudio</span>
+    <span id="mapache-dock-mensaje">¡Aquí estoy contigo, May! Vamos paso a paso.</span>
+    <div id="mapache-dock-accion"></div>
+  </div>
+</div>
+
+<div class="contenedor">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 0: BIENVENIDA PERSONALIZADA PARA MAY                         -->
+  <!-- ===================================================================== -->
+  <div id="vista-bienvenida" class="vista activa">
+    <div class="welcome-card">
+      <div class="welcome-mapache-box avatar-contenedor" id="mapache-bienvenida-slot" onclick="tocarMapache()"></div>
+      <span class="welcome-badge">✨ Tu Guía Personal de Estudio</span>
+      <h1>¡Hola, May! Vamos a estudiar juntos 🦝📚</h1>
+      <div class="welcome-bubble">
+        <p style="margin-top:0;">
+          <strong>¡Qué alegría verte por aquí!</strong> <strong>Alekey</strong> me creó exclusivamente para ayudarte a estudiar y dominar cada tema de <em>Evaluación del Estado Nutricio</em> de manera visual, clara y a tu ritmo.
+        </p>
+        <p>
+          Vamos a avanzar capítulo por capítulo: primero revisaremos esquemas visuales y ejemplos paso a paso; cuando marques que ya entendiste el capítulo, responderás un quiz interactivo pregunta por pregunta y, con <strong>8/10 aciertos</strong>, desbloquearemos el siguiente módulo.
+        </p>
+        <p style="margin-bottom:0;">
+          💡 <strong>Recuerda:</strong> siempre estaré en mi recuadro acompañándote. Si en cualquier momento no entiendes algo, presiona <strong>«🤔 No entendí esto»</strong> para platicar conmigo o mandarle tu duda directo a Alekey.
+        </p>
+      </div>
+      <button class="btn-empezar-may" onclick="irAInicio()">🚀 ¡Lista para estudiar!</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: MAPA DE CAPÍTULOS Y PROGRESO                              -->
+  <!-- ===================================================================== -->
+  <div id="vista-inicio" class="vista">
+    <div class="top-bar">
+      <button class="btn-sec" onclick="irABienvenida()">🦝 Inicio</button>
+      <strong>🧬 Evaluación del Estado Nutricio</strong>
+      <button class="btn-sec" onclick="reiniciarProgreso()">🔄 Reiniciar</button>
+    </div>
+
+    <div class="hero-progreso">
+      <h2>Tu Ruta de Estudio, May</h2>
+      <p style="margin:0 0 14px; opacity:0.92; font-size:0.95rem;">Elige el capítulo disponible. Completa la lectura visual y aprueba el quiz con mínimo 8/10 para abrir el siguiente módulo.</p>
+      <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:700;">
+        <span id="texto-progreso">Progreso: 0 de 6 capítulos completados</span>
+        <span id="porcentaje-progreso">0%</span>
+      </div>
+      <div class="barra-progreso-wrap">
+        <div class="barra-progreso-fill" id="barra-progreso"></div>
+      </div>
+    </div>
+
+    <div class="grid-capitulos" id="grid-capitulos-inicio"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: LECCIÓN VISUAL DEL CAPÍTULO                               -->
+  <!-- ===================================================================== -->
+  <div id="vista-capitulo" class="vista">
+    <div class="top-bar">
+      <button class="btn-sec" onclick="irAInicio()">← Capítulos</button>
+      <span id="header-cap-tag" style="font-weight:700; color:var(--primary); font-size:0.9rem;">CAPÍTULO 1</span>
+    </div>
+
+    <div class="tarjeta-estudio">
+      <h2 id="titulo-capitulo" style="margin-top:0; color:#0f172a; font-size:1.38rem;"></h2>
+      <div id="contenido-capitulo"></div>
+
+      <!-- Botonera de decisión de May -->
+      <div class="acciones-capitulo">
+        <button class="btn-no-entendi" onclick="toggleRefuerzo()">🤔 No entendí esto (Platicar / Preguntar)</button>
+        <button class="btn-ya-entendi" id="btn-ir-quiz" onclick="abrirQuizActual()">✅ Ya entendí el Capítulo → Ir al Quiz</button>
+      </div>
+
+      <!-- Panel conversacional "No entendí esto" + Envío directo a Alekey -->
+      <div class="panel-refuerzo" id="panel-refuerzo">
+        <h3 style="margin:0 0 4px; color:#92400e;">💬 Platica conmigo sobre este tema, May:</h3>
+        <p style="margin:0; font-size:0.88rem; color:var(--muted);">Toca una pregunta rápida o escríbeme qué parte te confundió. También puedes mandarle tu duda directo a Alekey.</p>
+
+        <div class="chat-conversacion" id="chat-conversacion"></div>
+
+        <div class="chips-rapidos">
+          <button class="chip-preg" onclick="enviarPreguntaRapida('Explícamelo con otra analogía fácil')">💡 Otra analogía</button>
+          <button class="chip-preg" onclick="enviarPreguntaRapida('Dame las fórmulas y reglas paso a paso')">📐 Fórmulas paso a paso</button>
+          <button class="chip-preg" onclick="enviarPreguntaRapida('Ponme otro ejemplo resuelto')">🩺 Otro ejemplo resuelto</button>
+          <button class="chip-preg" onclick="enviarPreguntaRapida('¿Qué es lo más importante para el quiz?')">🎯 Claves para el quiz</button>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="input-pregunta-chat" placeholder="Escribe aquí qué parte no entendiste..." onkeydown="if(event.key==='Enter') enviarMensajeChat()" />
+          <button class="btn-primario" style="width:auto;" onclick="enviarMensajeChat()">Enviar</button>
+        </div>
+
+        <div class="barra-enviar-alekey">
+          <span style="font-size:0.83rem; color:var(--muted);">¿Quieres que Alekey te lo explique personalmente?</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-sec" style="font-size:0.82rem; padding:7px 11px;" onclick="copiarDudaParaAlekey()">📋 Copiar duda</button>
+            <button class="btn-whatsapp-alekey" onclick="mandarDudaWhatsApp()">📲 Mandar a Alekey</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 3: QUIZ INTERACTIVO PREGUNTA POR PREGUNTA                    -->
+  <!-- ===================================================================== -->
+  <div id="vista-quiz" class="vista">
+    <div class="top-bar">
+      <button class="btn-sec" onclick="volverALeccion()">← Repasar Capítulo</button>
+      <span id="quiz-cap-tag" style="font-weight:700; color:var(--primary); font-size:0.9rem;">QUIZ CAPÍTULO 1</span>
+    </div>
+
+    <div class="tarjeta-quiz">
+      <h2 id="titulo-quiz" style="margin:0 0 12px; font-size:1.3rem;">Quiz Interactivo</h2>
+
+      <div id="zona-quiz-activo">
+        <div class="quiz-hud">
+          <span id="quiz-contador">Pregunta 1 de 10</span>
+          <span id="quiz-puntaje-vivo" style="color:var(--success);">✅ Aciertos: 0</span>
+        </div>
+        <div class="quiz-barra-wrap">
+          <div class="quiz-barra-fill" id="quiz-barra-progreso"></div>
+        </div>
+
+        <!-- Escenario interactivo del mapache en el Quiz -->
+        <div class="quiz-escenario-mapache" id="quiz-escenario">
+          <div class="quiz-avatar-grande avatar-contenedor" id="quiz-mapache-avatar"></div>
+          <div class="quiz-globo-texto" id="quiz-mapache-frase">
+            ¡Primera pregunta, May! Lee con calma y elige tu respuesta 🦝✨
+          </div>
+        </div>
+
+        <!-- Tarjeta de pregunta individual -->
+        <div class="pregunta-unica-box" id="quiz-pregunta-contenedor"></div>
+      </div>
+
+      <!-- Resultado final tras responder las 10 preguntas -->
+      <div id="zona-quiz-final" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // =========================================================================
+  // 📱 NÚMERO DE WHATSAPP DE ALEKEY (MÉXICO +52 + 2221480353)
+  // =========================================================================
+  const TELEFONO_ALEKEY = "522221480353";
+
+  // =========================================================================
+  // MAPACHE SVG CON EXPRESIONES FACIALES DINÁMICAS + FIGURITAS DE FESTEJO
+  // =========================================================================
+  let estadoMapacheActual = "wave";
+  let ultimaDudaMay = "";
+
+  function crearSvgMapache(estado = "wave", tamano = 64) {
+    // Expresiones dinámicas según el estado
+    let ojosHtml = `
+      <circle cx="48" cy="45" r="4.2" fill="#ffffff"/>
+      <circle cx="49" cy="44.5" r="2.2" fill="#0f172a"/>
+      <circle cx="49.8" cy="43.8" r="0.9" fill="#ffffff"/>
+      <circle cx="72" cy="45" r="4.2" fill="#ffffff"/>
+      <circle cx="71" cy="44.5" r="2.2" fill="#0f172a"/>
+      <circle cx="71.8" cy="43.8" r="0.9" fill="#ffffff"/>
+      <g class="mapache-parpado">
+        <ellipse cx="48" cy="45" rx="5" ry="4.5" fill="#1e293b"/>
+        <ellipse cx="72" cy="45" rx="5" ry="4.5" fill="#1e293b"/>
+      </g>
+    `;
+    let cejasHtml = "";
+    let bocaHtml = `<path d="M55 56 Q60 60 65 56" stroke="#0f172a" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+    let extrasHtml = "";
+
+    if (estado === "celebrate") {
+      // Ojos arqueados felices (^ ^), sonrisa grande, mejillas rosas y destellos
+      ojosHtml = `
+        <path d="M43 46 Q48 40 53 46" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <path d="M67 46 Q72 40 77 46" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      `;
+      bocaHtml = `
+        <path d="M54 55 Q60 63 66 55 Z" fill="#dc2626"/>
+        <path d="M56 58 Q60 61 64 58" fill="#fca5a5"/>
+      `;
+      extrasHtml = `
+        <ellipse cx="40" cy="52" rx="4" ry="2.2" fill="#fda4af" opacity="0.8"/>
+        <ellipse cx="80" cy="52" rx="4" ry="2.2" fill="#fda4af" opacity="0.8"/>
+        <text x="14" y="25" font-size="14">⭐</text>
+        <text x="94" y="25" font-size="14">🎉</text>
+      `;
+    } else if (estado === "encourage") {
+      // Cejas empáticas de ánimo, ojos tiernos y sonrisa cálida
+      cejasHtml = `
+        <path d="M42 38 L52 36" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M78 38 L68 36" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+      `;
+      ojosHtml = `
+        <circle cx="48" cy="45" r="4.5" fill="#ffffff"/>
+        <circle cx="48.5" cy="45" r="2.5" fill="#0f172a"/>
+        <circle cx="47.5" cy="43.8" r="1.2" fill="#ffffff"/>
+        <circle cx="72" cy="45" r="4.5" fill="#ffffff"/>
+        <circle cx="71.5" cy="45" r="2.5" fill="#0f172a"/>
+        <circle cx="70.5" cy="43.8" r="1.2" fill="#ffffff"/>
+      `;
+      bocaHtml = `<path d="M55 56 Q60 60.5 65 56" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+      extrasHtml = `<text x="92" y="28" font-size="15">💪</text>`;
+    } else if (estado === "think") {
+      // Ceja levantada pensando y boquita curiosa
+      cejasHtml = `
+        <path d="M42 37 Q48 34 53 37" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M67 39 L77 38" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+      `;
+      bocaHtml = `<ellipse cx="61" cy="57" rx="2.5" ry="2" fill="#0f172a"/>`;
+      extrasHtml = `<text x="92" y="26" font-size="14">❓</text>`;
+    }
+
+    return `
+      <svg class="mapache-svg state-${estado}" width="${tamano}" height="${tamano}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g class="mapache-cola">
+          <path d="M38 90 C12 88, 8 62, 22 52 C32 45, 42 62, 42 82 Z" fill="#64748b"/>
+          <path d="M18 76 Q26 73 33 78" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M16 64 Q24 61 31 66" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g class="mapache-cuerpo">
+          <ellipse cx="60" cy="84" rx="24" ry="22" fill="#64748b"/>
+          <ellipse cx="60" cy="86" rx="15" ry="15" fill="#cbd5e1"/>
+          <ellipse cx="48" cy="104" rx="8" ry="5" fill="#334155"/>
+          <ellipse cx="72" cy="104" rx="8" ry="5" fill="#334155"/>
+        </g>
+        <g class="mapache-brazo-izq">
+          <path d="M40 72 Q26 78 30 88" stroke="#475569" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <circle cx="30" cy="88" r="4.5" fill="#1e293b"/>
+        </g>
+        <g class="mapache-brazo-der">
+          <path d="M80 72 Q96 64 96 52" stroke="#475569" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <circle cx="96" cy="52" r="4.5" fill="#1e293b"/>
+        </g>
+        <g class="mapache-cabeza">
+          <polygon points="34,34 28,14 48,24" fill="#475569"/>
+          <polygon points="35,31 32,19 44,25" fill="#cbd5e1"/>
+          <polygon points="86,34 92,14 72,24" fill="#475569"/>
+          <polygon points="85,31 88,19 76,25" fill="#cbd5e1"/>
+          <ellipse cx="60" cy="46" rx="28" ry="23" fill="#64748b"/>
+          <path d="M33 48 Q42 64 60 65 Q78 64 87 48 Q75 52 60 52 Q45 52 33 48 Z" fill="#f1f5f9"/>
+          <ellipse cx="47" cy="45" rx="10" ry="7.5" transform="rotate(-10 47 45)" fill="#1e293b"/>
+          <ellipse cx="73" cy="45" rx="10" ry="7.5" transform="rotate(10 73 45)" fill="#1e293b"/>
+          ${cejasHtml}
+          ${ojosHtml}
+          <ellipse cx="60" cy="54" rx="9" ry="7" fill="#ffffff"/>
+          <ellipse cx="60" cy="51.5" rx="4" ry="2.8" fill="#0f172a"/>
+          ${bocaHtml}
+          ${extrasHtml}
+        </g>
+      </svg>
+    `;
+  }
+
+  // Lanza figuritas de festejo alrededor de cualquier contenedor del mapache
+  function lanzarFiguritasFestejo(contenedorId, iconos = ["🎉", "✨", "⭐", "🎊", "💖", "🥳"]) {
+    const box = document.getElementById(contenedorId);
+    if (!box) return;
+    const direcciones = [
+      { tx: "-42px", ty: "-45px" },
+      { tx: "42px",  ty: "-45px" },
+      { tx: "-52px", ty: "-10px" },
+      { tx: "52px",  ty: "-10px" },
+      { tx: "-25px", ty: "-58px" },
+      { tx: "25px",  ty: "-58px" }
+    ];
+    direcciones.forEach((dir, i) => {
+      const span = document.createElement("span");
+      span.className = "particula-festejo";
+      span.textContent = iconos[i % iconos.length];
+      span.style.setProperty("--tx", dir.tx);
+      span.style.setProperty("--ty", dir.ty);
+      box.appendChild(span);
+      setTimeout(() => span.remove(), 1150);
+    });
+  }
+
+  function actualizarDockMapache(estado, titulo, mensaje, mostrarBotonDuda = false) {
+    estadoMapacheActual = estado;
+    const dock = document.getElementById("mapache-dock");
+    dock.classList.remove("modo-celebrar", "modo-animo");
+    if (estado === "celebrate") dock.classList.add("modo-celebrar");
+    if (estado === "encourage") dock.classList.add("modo-animo");
+
+    const tamano = window.innerWidth <= 640 ? 52 : 64;
+    document.getElementById("mapache-dock-avatar").innerHTML = crearSvgMapache(estado, tamano);
+    document.getElementById("mapache-dock-titulo").textContent = titulo;
+    document.getElementById("mapache-dock-mensaje").textContent = mensaje;
+    document.getElementById("mapache-dock-accion").innerHTML = mostrarBotonDuda
+      ? `<button class="btn-mini-duda" onclick="abrirAyudaDesdeDock()">🤔 No entendí esto</button>`
+      : "";
+  }
+
+  function tocarMapache() {
+    const frases = [
+      "¡Tú puedes, May! Recuerda que cada paso cuenta 🦝✨",
+      "Si algo parece confuso, toca «No entendí esto» y lo platicamos con calma.",
+      "¡Vas súper bien! Lee los esquemas visuales y luego resuelve los casos.",
+      "Alekey me dejó listo para acompañarte en todo tu estudio 📚💡"
+    ];
+    const aleatoria = frases[Math.floor(Math.random() * frases.length)];
+    document.getElementById("mapache-dock-mensaje").textContent = aleatoria;
+    const tamano = window.innerWidth <= 640 ? 52 : 64;
+    document.getElementById("mapache-dock-avatar").innerHTML = crearSvgMapache("celebrate", tamano);
+    lanzarFiguritasFestejo("mapache-dock-avatar");
+    setTimeout(() => {
+      document.getElementById("mapache-dock-avatar").innerHTML = crearSvgMapache(estadoMapacheActual, tamano);
+    }, 1500);
+  }
+
+  function abrirAyudaDesdeDock() {
+    const panel = document.getElementById("panel-refuerzo");
+    if (!panel.classList.contains("abierto")) {
+      toggleRefuerzo();
+    } else {
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  // =========================================================================
+  // BASE DE CONOCIMIENTO DE LOS 6 CAPÍTULOS (CON EXPLICACIONES EN CADA REACTIVO)
+  // =========================================================================
+  const CAPITULOS = [
+    {
+      id: 1,
+      titulo: "Capítulo 1: Proceso de Atención Nutricia (PAN) y Tamizajes",
+      resumen: "Flujo del PAN, modelo Hammond, cribajes MUST, MNA-SF, NRS-2002, VGS y criterios GLIM.",
+      html: `
+        <div class="bloque-visual">
+          <strong>Esquema Operativo del PAN y Cribaje:</strong>
+          <div class="flujo-grid">
+            <div class="nodo">🔍 Tamizaje Previo<br><small>Filtro rápido de riesgo</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">01. Valoración<br><small>ABCD + EFON</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">02. Diagnóstico<br><small>Enunciado PES</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">03. Intervención<br><small>Metas y plan</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">04. Monitoreo<br><small>Indicadores</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-analogia">
+          <strong>Analogía Visual — El tablero de un piloto:</strong><br>
+          El PAN es como la lista de verificación antes de despegar un avión: no obliga a todos los vuelos a ir al mismo destino, pero exige revisar los mismos instrumentos en el mismo orden. <strong>Estandarizar el proceso no significa dar la misma dieta a todos</strong>, sino aplicar un método ordenado para individualizar cada tratamiento.
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>Herramientas de Tamizaje y Diagnóstico de Desnutrición:</strong>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr><th>Herramienta</th><th>Población</th><th>Criterios Evaluados</th><th>Puntos de Corte</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>MUST</strong> (BAPEN, 2003)</td><td>Adultos (hospital/comunidad)</td><td>IMC + % pérdida peso (3–6 m) + enfermedad aguda sin ingesta &gt;5 d</td><td>0: Bajo | 1: Moderado | ≥2: Alto riesgo</td></tr>
+                <tr><td><strong>MNA-SF</strong> (Nestlé, 2009)</td><td>Adulto mayor</td><td>Ingesta, pérdida peso, movilidad, estrés, neuropsicología, IMC o pantorrilla (&lt;31 cm)</td><td>12–14: Normal | 8–11: Riesgo | 0–7: Desnutrición</td></tr>
+                <tr><td><strong>NRS-2002</strong> (ESPEN)</td><td>Hospitalizados</td><td>Fase 1 (4 filtros) → Fase 2: Estado nutricio (0–3) + Severidad enfermedad (0–3) + 1 pt si &gt;70 años</td><td>≥3: Riesgo de malnutrición (soporte nutricio)</td></tr>
+                <tr><td><strong>VGS</strong></td><td>Clínica general</td><td>Historia (peso, ingesta, síntomas GI &gt;15 d, funcionalidad) + Examen físico (grasa, músculo, edema, ascitis)</td><td>A: Bien nutrido | B: Moderada | C: Severa</td></tr>
+                <tr><td><strong>Criterios GLIM</strong></td><td>Adultos (diagnóstico)</td><td><strong>1 Fenotípico</strong> (pérdida peso involuntaria, IMC bajo, <em>pérdida muscular</em>) + <strong>1 Etiológico</strong> (mala absorción, ingesta reducida, inflamación)</td><td>Confirma desnutrición y evalúa gravedad</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cuadro-interactivo">
+          <strong>🧪 Simulador Rápido de Tamizaje MNA-SF (Pruébalo):</strong>
+          <div class="calc-row">
+            <label>Peso (kg): <input type="number" id="mna-peso" value="58" style="width:80px;"></label>
+            <label>Talla (m): <input type="number" id="mna-talla" value="1.65" step="0.01" style="width:80px;"></label>
+            <button class="btn-sec" onclick="simularImcMna()">Calcular IMC y Puntaje F1</button>
+          </div>
+          <div id="res-sim-mna" style="margin-top:8px; font-weight:600; color:var(--accent);"></div>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>Caso Clínico Resuelto (MNA-SF):</strong><br>
+          Paciente masculino de 71 años, pérdida involuntaria de 4 kg en 2 semanas (0 pts), ingesta reducida 25% (1 pt), no sale de casa (1 pt), sin enfermedad aguda reportada (2 pts), depresión (0 pts), IMC = 58 / 1.65² = 21.3 kg/m² (2 pts).<br>
+          <strong>Total: 6 puntos → Desnutrición</strong> (requiere intervención nutricia inmediata).
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 👋 Estamos en el Capítulo 1 (PAN y Tamizajes). ¿Qué parte te gustaría que repasemos juntos?",
+        analogia: "Imagina que entras a urgencias de un hospital: primero una enfermera te toma la temperatura y la presión en 2 minutos para saber si es urgente (eso es el <strong>Tamizaje</strong>: MUST, MNA-SF o NRS-2002). Luego pasa el especialista a revisarte de pies a cabeza, diagnosticar y darte tratamiento (eso es el <strong>PAN</strong> en sus 4 pasos: Valoración, Diagnóstico, Intervención y Monitoreo).",
+        formulas: "Guarda estas reglas clave en tu mente:<br>• <strong>MNA-SF (Adulto mayor):</strong> Si no puedes pesar/medir, usas perímetro de pantorrilla (&lt;31 cm = 0 pts). Puntaje 0–7 = Desnutrición.<br>• <strong>NRS-2002 (Hospital):</strong> Suma Estado Nutricio (0–3) + Severidad (0–3) + <strong>1 punto extra si tiene &gt;70 años</strong>. Si suma <strong>≥3</strong> requiere soporte nutricio.<br>• <strong>GLIM:</strong> Exige <strong>1 criterio fenotípico</strong> (peso, IMC o músculo bajo) + <strong>1 criterio etiológico</strong> (come poco o inflamación).",
+        ejemplo: "Mira este ejemplo rápido de <strong>NRS-2002</strong>: Paciente hospitalizado de <strong>74 años</strong> con pérdida de peso moderada (<strong>2 pts</strong>) y fractura de cadera (<strong>2 pts</strong>). Como tiene más de 70 años le sumamos <strong>+1 punto</strong>. Total = 2 + 2 + 1 = <strong>5 puntos (≥3)</strong> → Tiene alto riesgo nutricio.",
+        claves: "Para pasar el quiz de este capítulo recuerda:<br>1) Estandarizar el PAN sirve para <strong>individualizar</strong> la atención, no para dar la misma dieta.<br>2) <strong>MNA-SF</strong> usa pantorrilla &lt;31 cm.<br>3) <strong>NRS-2002</strong> suma +1 pt si &gt;70 años y el corte es ≥3.<br>4) <strong>GLIM</strong> pide 1 fenotípico (como pérdida muscular) + 1 etiológico.<br>5) <strong>Marian E. Hammond</strong> creó el modelo precursor en 1970.",
+        keywords: {
+          "glim": "Los <strong>criterios GLIM</strong> son como un candado de dos llaves para confirmar desnutrición:<br>• <strong>Llave 1 (Fenotípico — lo que ves en el cuerpo):</strong> Pérdida involuntaria de peso, IMC bajo o <em>pérdida de masa muscular</em>.<br>• <strong>Llave 2 (Etiológico — la causa):</strong> Come menos de lo que necesita, mala absorción o inflamación.",
+          "nrs": "El <strong>NRS-2002</strong> es exclusivo para pacientes hospitalizados. Sumas puntos de desnutrición (0–3) + gravedad de enfermedad (0–3), y si tiene <strong>más de 70 años sumas 1 punto extra</strong>. Con <strong>3 o más puntos</strong> ya hay riesgo.",
+          "mna": "El <strong>MNA-SF</strong> es para adultos mayores. Si el abuelito está en cama y no se puede pesar, se mide la <strong>pantorrilla</strong>: si mide menos de 31 cm son 0 puntos.",
+          "must": "El <strong>MUST</strong> se usa en adultos en comunidad u hospital y revisa: IMC, % de pérdida de peso en 3–6 meses y enfermedad aguda sin ingesta &gt;5 días. Con ≥2 puntos es riesgo alto.",
+          "vgs": "La <strong>VGS</strong> combina historia clínica + examen físico y clasifica en <strong>A</strong> (bien nutrido), <strong>B</strong> (desnutrición moderada) o <strong>C</strong> (desnutrición severa)."
+        }
+      },
+      quiz: [
+        { q: "¿Cuál es la finalidad de estandarizar el Proceso de Atención Nutricia?", ops: ["Dar exactamente la misma dieta a todos los pacientes", "Establecer un método sistemático para poder individualizar la atención", "Sustituir el diagnóstico médico"], ok: 1, exp: "Estandarizar el método garantiza pasos ordenados para adaptar el tratamiento individualmente a cada paciente." },
+        { q: "¿Qué tamizaje emplea el perímetro de pantorrilla (<31 cm) cuando no es posible medir el IMC?", ops: ["MUST", "MNA-SF", "NRS-2002"], ok: 1, exp: "El MNA-SF para adulto mayor sustituye el IMC por la circunferencia de pantorrilla (<31 cm = 0 pts)." },
+        { q: "¿A partir de qué puntaje el NRS-2002 determina riesgo de malnutrición?", ops: ["≥ 2 puntos", "≥ 3 puntos", "≥ 5 puntos"], ok: 1, exp: "En la Fase 2 del NRS-2002, una puntuación igual o mayor a 3 indica riesgo nutricio y necesidad de soporte." },
+        { q: "¿Cuántos puntos se suman en el NRS-2002 si el paciente tiene más de 70 años?", ops: ["0 puntos", "1 punto", "2 puntos"], ok: 1, exp: "El NRS-2002 añade exactamente +1 punto adicional por edad cuando el paciente supera los 70 años." },
+        { q: "¿Qué combinación exigen los criterios GLIM para diagnosticar desnutrición?", ops: ["Solo IMC menor a 18.5", "Al menos 1 criterio fenotípico y 1 criterio etiológico", "Dos criterios etiológicos"], ok: 1, exp: "GLIM exige combinar evidencia física (1 fenotípico) con su causa (1 etiológico)." },
+        { q: "¿Cuál de los siguientes es un criterio fenotípico en GLIM?", ops: ["Mala absorción intestinal", "Pérdida de masa muscular", "Ingesta alimentaria reducida"], ok: 1, exp: "La pérdida de masa muscular, el IMC bajo y la pérdida de peso involuntaria son criterios fenotípicos." },
+        { q: "¿Qué significan las siglas EFON dentro de la Valoración Nutricional?", ops: ["Exploración Física Orientada a la Nutrición", "Evaluación Funcional Oral Nutricia", "Escala Federal de Obesidad"], ok: 0, exp: "EFON corresponde a la Exploración Física Orientada a la Nutrición (pérdida de grasa, músculo, edema, signos carenciales)." },
+        { q: "¿En qué década se consolidó la nutriología como disciplina diferenciada?", ops: ["Década de 1950", "Década de 1970", "Década de 1990"], ok: 1, exp: "En la década de 1970 la nutriología se consolidó con modelos propios de planificación de atención." },
+        { q: "¿Quién desarrolló en 1970 el modelo precursor de planificación de la atención nutricia?", ops: ["Marian E. Hammond", "Josef Brozek", "Roberto Frisancho"], ok: 0, exp: "Marian E. Hammond propuso en 1970 el modelo precursor que dio origen al PAN moderno." },
+        { q: "En la Valoración Global Subjetiva (VGS), ¿qué letra indica desnutrición severa?", ops: ["Categoría A", "Categoría B", "Categoría C"], ok: 2, exp: "En VGS: A = Bien nutrido, B = Desnutrición moderada o sospecha, C = Desnutrición severa." }
+      ]
+    },
+    {
+      id: 2,
+      titulo: "Capítulo 2: Diagnóstico Nutricio y Auditoría de Enunciados PES",
+      resumen: "Estructura P-E-S, esferas de consumo/clínico/conductual, categorías de etiología y auditoría de errores.",
+      html: `
+        <div class="bloque-visual">
+          <strong>Fórmula Estructural del Enunciado PES (Rector del PAN):</strong>
+          <div class="flujo-grid">
+            <div class="nodo">P: Problema<br><small>1 sola etiqueta nutricia</small></div>
+            <span class="flecha">+</span>
+            <div class="nodo">RELACIONADO CON<br><small>Conector</small></div>
+            <span class="flecha">+</span>
+            <div class="nodo">E: Etiología<br><small>Causa raíz modificable</small></div>
+            <span class="flecha">+</span>
+            <div class="nodo">EVIDENCIADO POR<br><small>Conector</small></div>
+            <div class="nodo">S: Signos y Síntomas<br><small>Datos monitoreables</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-analogia">
+          <strong>Analogía Visual — El detective clínico:</strong><br>
+          La <strong>P</strong> es el hecho ocurrido (ej. <em>Ingestión energética excesiva</em>), la <strong>E</strong> es la causa raíz que el nutriólogo puede corregir (<em>consumo frecuente de comida rápida</em>) y la <strong>S</strong> son las pruebas medibles que lo demuestran (<em>adecuación del 124.94%, IMC 34.41 kg/m², cintura 126 cm</em>).
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>Lista de Chequeo de Calidad del PES:</strong>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr><th>Componente</th><th>Regla de Oro</th><th>Pregunta de Verificación</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>P (Problema)</strong></td><td>Una sola etiqueta terminológica nutricia (no diagnóstico médico). Esferas: <em>Consumo, Clínico, Conductual-Ambiental</em>.</td><td>¿Hay un solo problema nutricio priorizado?</td></tr>
+                <tr><td><strong>E (Etiología)</strong></td><td>Es la <strong>guía de la intervención</strong>. Categorías: creencias, culturales, conocimientos, función física, fisiológica-metabólica, psicológica, tratamiento, acceso, comportamiento.</td><td>¿Es la causa raíz que el nutriólogo puede modificar o atenuar?</td></tr>
+                <tr><td><strong>S (Signos/Síntomas)</strong></td><td>Datos objetivos o subjetivos específicos que se volverán a medir en el Monitoreo.</td><td>¿Responde a "cómo supe que tenía esa P" y es monitoreable?</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cuadro-interactivo">
+          <strong>🧩 Constructor Interactivo de Enunciados PES:</strong>
+          <div class="calc-row">
+            <input type="text" id="pes-p" placeholder="P: Ej. Ingestión energética excesiva" style="flex:1; min-width:160px;">
+            <input type="text" id="pes-e" placeholder="E: Ej. selección inadecuada de alimentos" style="flex:1; min-width:160px;">
+            <input type="text" id="pes-s" placeholder="S: Ej. consumo 3186 kcal, IMC 34.4" style="flex:1; min-width:160px;">
+            <button class="btn-sec" onclick="armarPes()">Ensamblar PES</button>
+          </div>
+          <div id="res-pes-armado" style="margin-top:8px; font-weight:600; color:var(--primary);"></div>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>Auditoría de Casos Reales:</strong><br>
+          1. ✅ <strong>Válido:</strong> <em>"Ingestión energética excesiva (P) relacionada con consumo de 3186 kcal por encima de su requerimiento de 2250 kcal (E) evidenciada por 124.94% de adecuación, IMC 34.41 kg/m² y cintura 126 cm (S)."</em><br>
+          2. ❌ <strong>Inválido (Falta Etiología):</strong> <em>"Valores de laboratorio alterados (glucosa) asociado a síntomas hambre, sed, evidenciado por glucosa 169 mg/dL."</em> → Hambre y sed son síntomas, no la causa raíz.<br>
+          3. ❌ <strong>Inválido (Orden Invertido):</strong> <em>"Dificultad para masticar relacionada a pérdida involuntaria de peso..."</em> → Invierte causa y efecto; la dificultad para masticar es la etiología (E), no el problema (P).
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 🕵️‍♀️ En el Capítulo 2 aprendemos a armar diagnósticos <strong>PES</strong> sin caer en trampas. ¿Qué duda tienes sobre P, E o S?",
+        analogia: "Piensa en un coche que no arranca:<br>• <strong>P (Problema):</strong> El auto no enciende (1 solo problema principal).<br>• <strong>E (Etiología):</strong> Batería descargada porque dejaron las luces prendidas (la causa raíz que vas a arreglar).<br>• <strong>S (Signos/Síntomas):</strong> Voltímetro en 8V y tablero apagado (las pruebas medibles).",
+        formulas: "Estructura obligatoria:<br><code>[1 Problema Nutricio (P)] + relacionado con + [Causa raíz modificable (E)] + evidenciado por + [Datos medibles (S)]</code>.<br>⚠️ <strong>Prohibido:</strong> Poner diagnósticos médicos (como 'Diabetes' o 'Cáncer') en la P, o poner síntomas (como 'sed' o 'hambre') en la E.",
+        ejemplo: "Ejemplo correcto paso a paso:<br>• <strong>P:</strong> Ingestión deficiente de fibra<br>• <strong>relacionado con (E):</strong> bajo consumo de frutas, verduras y cereales integrales por desconocimiento de porciones<br>• <strong>evidenciado por (S):</strong> consumo reportado de 8 g de fibra/día (requerimiento 25 g) y estreñimiento 4 veces por semana.",
+        claves: "Para el quiz recuerda:<br>1) Solo <strong>un Problema (P)</strong> por enunciado.<br>2) La <strong>Etiología (E)</strong> es la guía para tu intervención nutricia.<br>3) Los conectores son <em>'relacionado con'</em> y <em>'evidenciado por'</em>.<br>4) Si pones la causa al principio y el problema después, el orden está invertido.",
+        keywords: {
+          "etiologia": "La <strong>Etiología (E)</strong> es la causa raíz que originó el problema nutricio y <strong>guía tu intervención</strong>: si la causa es falta de conocimiento, das educación nutricia; si es dificultad para masticar, cambias la textura de la dieta.",
+          "problema": "El <strong>Problema (P)</strong> siempre debe ser una sola etiqueta nutricia (de las esferas <em>Consumo, Clínico o Conductual-Ambiental</em>). Nunca escribas una enfermedad médica en la P.",
+          "signos": "Los <strong>Signos y Síntomas (S)</strong> demuestran con datos medibles que el problema existe y sirven para evaluar el avance en el Paso 4 (Monitoreo)."
+        }
+      },
+      quiz: [
+        { q: "¿Cuál componente del PES funciona como guía directa para diseñar la intervención nutricia?", ops: ["El Problema (P)", "La Etiología (E)", "Los Signos y Síntomas (S)"], ok: 1, exp: "La Etiología (E) identifica la causa raíz modificable sobre la cual actuará tu plan nutricio." },
+        { q: "¿Cuántos problemas (P) deben incluirse por cada enunciado diagnóstico PES?", ops: ["Uno solo, debidamente priorizado", "Todos los que tenga el paciente en una misma oración", "Mínimo tres"], ok: 0, exp: "Cada enunciado PES debe centrarse en un único Problema (P) priorizado para mantener claridad clínica." },
+        { q: "¿Cuáles son las tres esferas o dominios del diagnóstico nutricio?", ops: ["Antropométrico, Bioquímico y Clínico", "Consumo, Clínico y Conductual-Ambiental", "Agudo, Crónico y Severo"], ok: 1, exp: "ABCD pertenece a la Valoración; el Diagnóstico Nutricio se clasifica en Consumo, Clínico y Conductual-Ambiental." },
+        { q: "En 'Valores de laboratorio alterados (glucosa) asociado a hambre y sed evidenciado por glucosa 169 mg/dL', ¿cuál es el error?", ops: ["No tiene signos monitoreables", "Carece de etiología real porque hambre y sed son síntomas", "Usa dos problemas distintos"], ok: 1, exp: "Hambre y sed son manifestaciones clínicas (signos/síntomas), no la causa raíz del problema." },
+        { q: "En 'Dificultad para masticar relacionada a pérdida involuntaria de peso...', ¿qué falla estructural ocurre?", ops: ["Se invirtió el orden entre etiología y problema", "Falta el conector 'evidenciado por'", "La pérdida de peso es un dato bioquímico"], ok: 0, exp: "La pérdida de peso es el Problema (P) y la dificultad para masticar es su Etiología (E); están al revés." },
+        { q: "¿Qué pregunta clínica responde la sección S (Signos y Síntomas)?", ops: ["¿Qué medicamento toma el paciente?", "¿Cómo supe que el paciente tenía ese problema?", "¿Cuál es su diagnóstico médico?"], ok: 1, exp: "La S aporta la evidencia objetiva o subjetiva que demuestra la existencia del problema." },
+        { q: "¿Qué conectores unen las partes del formato PES?", ops: ["'Causado por' y 'Demostrado con'", "'Relacionado con' y 'Evidenciado por'", "'Secundario a' y 'Asociado a'"], ok: 1, exp: "El formato estándar es: [P] relacionado con [E] evidenciado por [S]." },
+        { q: "Un paciente consume 50% de lípidos del VET porque desconoce cómo seleccionar alimentos saludables. ¿A qué categoría pertenece la etiología?", ops: ["Función física", "Conocimientos", "Fisiológica-metabólica"], ok: 1, exp: "Cuando la causa es no saber elegir o preparar alimentos saludables, la categoría es Conocimientos." },
+        { q: "¿Por qué 'Cáncer esofágico' no puede escribirse como Problema (P) en un PES?", ops: ["Porque es un diagnóstico médico y no un diagnóstico nutricio", "Porque pertenece a la esfera de consumo", "Porque no tiene etiología"], ok: 0, exp: "El cáncer es una patología médica; el diagnóstico nutricio sería, por ejemplo, dificultad para deglutir o ingestión deficiente." },
+        { q: "¿Qué característica indispensable deben tener los datos incluidos en la S?", ops: ["Ser únicamente síntomas subjetivos", "Ser específicos y monitoreables en el Paso 4", "Ser diagnósticos médicos previos"], ok: 1, exp: "Los indicadores de la S se vuelven a medir en el Monitoreo para comprobar si la intervención funcionó." }
+      ]
+    },
+    {
+      id: 3,
+      titulo: "Capítulo 3: Marcaje ISAK y Control de Calidad (ETM y EED)",
+      resumen: "Puntos anatómicos de referencia, precisión vs exactitud, cálculo de ETM absoluto/relativo y curvas de confianza (EED).",
+      html: `
+        <div class="bloque-visual">
+          <strong>Ruta de Precisión Antropométrica:</strong>
+          <div class="flujo-grid">
+            <div class="nodo">1. Marcaje Óseo<br><small>Lado derecho (ISAK)</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">2. Doble Medición<br><small>Minimizar variación</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">3. Cálculo ETM<br><small>Absoluto y Relativo %</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">4. Seguimiento EED<br><small>Campana 68% y 95%</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-analogia">
+          <strong>Analogía Visual — Tiro al blanco (Precisión vs. Exactitud):</strong><br>
+          • <strong>Precisión:</strong> Disparar 5 flechas y que todas caigan pegaditas en el mismo punto (mide qué tan baja es tu variabilidad entre repeticiones).<br>
+          • <strong>Exactitud:</strong> Que ese grupo de flechas caiga justo en el centro real de la diana (sin diferencia contra el valor verdadero).
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>Puntos Anatómicos Clave (ISAK — Lado Derecho):</strong>
+          <ul>
+            <li><strong>Acromiale y Radiale:</strong> Borde superior lateral del acromion y borde proximal/lateral de la cabeza del radio (confirmar con <em>pronosupinación</em>). Su punto medio lineal proyecta los pliegues de <strong>Tríceps (+)</strong> y <strong>Bíceps (+)</strong>.</li>
+            <li><strong>Subscapulare:</strong> Ángulo inferior de la escápula; el pliegue se marca a <strong>2 cm en ángulo de 45°</strong> hacia abajo y lateral.</li>
+            <li><strong>Iliocristale e Iliospinale:</strong> Cresta ilíaca en línea axilar media y extremo inferior de espina ilíaca antero-superior (su intersección hacia borde axilar anterior ubica el <strong>Supraespinal</strong>).</li>
+            <li><strong>Abdominal:</strong> 5 cm a la derecha del omphalion en adultos de 170 cm (en niños ajustar: <code>5 × Talla / 170</code>).</li>
+            <li><strong>Patellare y Muslo:</strong> Con rodilla flexionada a <strong>90°</strong>; pliegue del muslo en punto medio entre pliegue inguinal y patellare.</li>
+          </ul>
+          <hr style="border:0; border-top:1px solid #c7d2fe; margin:12px 0;">
+          <strong>Fórmulas de Control de Error (ETM y EED):</strong><br>
+          • <strong>3 Fuentes de error:</strong> Factores técnicos (instrumentos/técnica), Variación biológica (hora del día, ducha, ejercicio, sauna, ciclo menstrual) y Antropometrista/Sujeto.<br>
+          • <strong>ETM Absoluto:</strong> <code>ETM = √[ Σ(d²) / 2n ]</code> &nbsp;|&nbsp; <strong>ETM Relativo (%):</strong> <code>(ETM absoluto / Media total) × 100</code><br>
+          • <strong>Error Estándar de la Diferencia (EED):</strong> <code>EED = ETM × √2</code> (Evalúa si el cambio entre dos consultas es real o simple error de medición).
+        </div>
+
+        <div class="cuadro-interactivo">
+          <strong>📐 Calculadora Rápida de ETM y EED:</strong>
+          <div class="calc-row">
+            <label>Σ(d²): <input type="number" id="etm-sd2" value="0.82" step="0.01" style="width:80px;"></label>
+            <label>n sujetos: <input type="number" id="etm-n" value="6" style="width:65px;"></label>
+            <label>Media (mm): <input type="number" id="etm-media" value="6.2" step="0.1" style="width:80px;"></label>
+            <button class="btn-sec" onclick="calcularEtm()">Calcular ETM y EED</button>
+          </div>
+          <div id="res-calc-etm" style="margin-top:8px; font-weight:600; color:var(--accent);"></div>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>Ejercicios Resueltos:</strong><br>
+          • <strong>Cálculo ETM (6 sujetos, Σd² = 0.82, media = 6.2 mm):</strong><br>
+          <code>ETM abs = √[0.82 / (2×6)] = 0.26 mm</code> → <code>ETM rel = (0.26 / 6.2) × 100 = 4.19%</code> (Buen medidor, bajo margen de error).<br>
+          • <strong>Interpretación de Cambio con Campana de Confianza:</strong><br>
+          — <em>Caso A:</em> PCT₁ = 9.3 mm, PCT₂ = 8.5 mm (Diferencia = 0.8 mm), ETM = 0.33 mm → <code>EED = 0.33 × √2 = 0.47 mm</code>. Al 68% (0.8 ± 0.47 = [0.33 a 1.27]) <strong>no incluye el 0</strong> (hay tendencia al cambio), pero al 95% incluye el 0 (aún no es estadísticamente significativo).<br>
+          — <em>Caso B:</em> Σ7 pliegues pasa de 38 mm a 41 mm (Diferencia = −3 mm), ETM = 2.9 mm → <code>EED = 2.9 × √2 = 4.10 mm</code>. El intervalo al 68% (−7.1 a +1.1 mm) <strong>incluye el 0</strong> → <em>No hay tendencia al cambio; es error de medición</em>.
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 📏 En el Capítulo 3 vemos marcaje ISAK y fórmulas de error (ETM y EED). ¿Cuál parte quieres que desglosemos?",
+        analogia: "Imagina que pesas una manzana dos veces en una báscula casera: una vez marca 150 g y otra 152 g. Esa pequeña variación de ±2 g es tu <strong>ETM</strong>. Si mañana la manzana pesa 151 g, como entra dentro de tus ±2 g de error (<strong>EED</strong>), no puedes asegurar que haya cambiado de peso.",
+        formulas: "Las 3 fórmulas esenciales del capítulo:<br>1) <code>ETM absoluto = √[ Σ(d²) / 2n ]</code> (mide tu error en milímetros).<br>2) <code>ETM relativo (%) = (ETM abs / Media) × 100</code>.<br>3) <code>EED = ETM × √2</code> (se usa para comparar Consulta 1 vs Consulta 2).<br>👉 Si el intervalo <code>Diferencia ± EED</code> <strong>incluye el 0</strong>, NO hubo cambio real.",
+        ejemplo: "Supón que mides a <strong>n = 6</strong> personas y la suma de diferencias al cuadrado es <strong>Σ(d²) = 0.82</strong>:<br>• Multiplicas <code>2 × 6 = 12</code>.<br>• Divides <code>0.82 / 12 = 0.0683</code>.<br>• Sacas raíz cuadrada: <code>√0.0683 = 0.26 mm</code> (Ese es tu ETM absoluto).",
+        claves: "Para el quiz recuerda:<br>1) Todo marcaje ISAK se hace en el <strong>lado derecho</strong>.<br>2) El punto <strong>Radiale</strong> se confirma con <em>pronosupinación</em>.<br>3) El pliegue subescapular va a <strong>2 cm en 45°</strong>.<br>4) Rodilla flexionada a <strong>90°</strong> para muslo y patellare.<br>5) Si el intervalo de confianza incluye el <strong>0</strong>, es error de medición.",
+        keywords: {
+          "etm": "El <strong>ETM (Error Técnico de Medida)</strong> mide qué tan constante eres al repetir una medición. Fórmula: <code>√[ Σ(d²) / 2n ]</code>.",
+          "eed": "El <strong>EED (Error Estándar de la Diferencia)</strong> sirve para saber si el cambio entre dos consultas fue real: <code>EED = ETM × √2</code>. Si el intervalo cruza por el <strong>cero</strong>, no hubo cambio real.",
+          "isak": "En el protocolo <strong>ISAK</strong> siempre se marca el <strong>lado derecho</strong> del cuerpo. Puntos clave: <em>Radiale</em> (pronosupinación), <em>Subscapulare</em> (2 cm a 45°), y <em>Patellare/Muslo</em> (rodilla a 90°)."
+        }
+      },
+      quiz: [
+        { q: "¿En qué lado del cuerpo se realizan todas las marcas y mediciones según el protocolo ISAK?", ops: ["Lado dominante del sujeto", "Lado derecho", "Lado izquierdo"], ok: 1, exp: "Por convención internacional, ISAK estandariza todas las marcas y mediciones en el lado derecho." },
+        { q: "¿Qué movimiento se pide al sujeto para confirmar la localización del punto Radiale?", ops: ["Flexión de rodilla a 90°", "Pronosupinación del antebrazo", "Abducción de hombro"], ok: 1, exp: "Al girar el antebrazo (pronosupinación), se siente rotar la cabeza del radio bajo los dedos." },
+        { q: "¿A qué distancia y ángulo respecto al punto Subscapulare se marca el pliegue subescapular?", ops: ["5 cm horizontal", "2 cm en ángulo de 45° hacia abajo y lateral", "1 cm vertical hacia arriba"], ok: 1, exp: "Desde el ángulo inferior de la escápula se proyectan 2 cm en diagonal (45°) hacia abajo y afuera." },
+        { q: "¿Qué fórmula permite calcular el Error Técnico de Medida (ETM) absoluto con mediciones duplicadas?", ops: ["√[ Σ(d²) / 2n ]", "Σ(d) / n", "ETM × √2"], ok: 0, exp: "La raíz cuadrada de la suma de diferencias al cuadrado dividida entre 2n da el ETM absoluto." },
+        { q: "Si un antropometrista obtiene Σ(d²) = 0.82 en n = 6 sujetos, ¿cuál es su ETM absoluto?", ops: ["0.13 mm", "0.26 mm", "0.82 mm"], ok: 1, exp: "√[0.82 / (2 × 6)] = √[0.82 / 12] = √0.0683 = 0.26 mm." },
+        { q: "¿Cómo se obtiene el Error Estándar de la Diferencia (EED) para comparar dos sesiones?", ops: ["ETM ÷ 2", "ETM × √2", "ETM² × 100"], ok: 1, exp: "El EED multiplica el ETM por la raíz cuadrada de 2 (≈ 1.414) porque intervienen dos momentos de medición." },
+        { q: "Al evaluar la diferencia entre dos mediciones con intervalos de confianza (68% o 95%), ¿qué indica que el rango calculado INCLUYA el cero?", ops: ["Que hubo pérdida acelerada de grasa", "Que no existe cambio real (se atribuye a error de medición)", "Que el plicómetro está descalibrado"], ok: 1, exp: "Si el intervalo va de negativo a positivo (cruza el 0), la variación entra dentro del margen de error técnico." },
+        { q: "¿Qué parámetro evalúa la 'precisión' en antropometría?", ops: ["La cercanía al valor real de laboratorio", "La baja variabilidad al repetir mediciones sobre el mismo sujeto", "El peso corporal total"], ok: 1, exp: "Precisión es repetibilidad (obtener valores muy cercanos entre sí al medir varias veces)." },
+        { q: "¿A cuántos grados debe flexionarse la rodilla para marcar el punto Patellare y el pliegue del muslo?", ops: ["45°", "90°", "180° (extensión completa)"], ok: 1, exp: "Con el sujeto sentado y la rodilla flexionada a 90° se localiza fácilmente el borde superior de la rótula." },
+        { q: "¿Cuál es una fuente de variación biológica que altera las mediciones antropométricas?", ops: ["Ducha, ejercicio, sauna o ciclo menstrual", "Falta de calibración del lápiz dermográfico", "Longitud de la cinta metálica"], ok: 0, exp: "La hidratación, temperatura cutánea y retención hídrica por ducha, ejercicio o ciclo menstrual alteran pliegues y perímetros." }
+      ]
+    },
+    {
+      id: 4,
+      titulo: "Capítulo 4: Composición Corporal, Niveles y Densitometría",
+      resumen: "5 niveles de composición, métodos directos/indirectos/doblemente indirectos, tejido adiposo, Behnke, Siri, Brozek y complexión.",
+      html: `
+        <div class="bloque-visual">
+          <strong>Los 5 Niveles de Composición Corporal:</strong>
+          <div class="flujo-grid">
+            <div class="nodo">1. Atómico<br><small>O, C, H, Ca, N</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">2. Molecular<br><small>Agua, grasa, proteína</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">3. Celular<br><small>Células, líquidos</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">4. Tisular<br><small>Adiposo, hueso, músculo</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">5. Corporal Total<br><small>Peso, talla, perímetros</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-analogia">
+          <strong>Analogía Visual — Flotabilidad en el agua (Principio de Behnke):</strong><br>
+          El agua tiene densidad de <strong>1.000 g/cm³</strong>. La grasa es como el aceite (<strong>0.900 g/cm³</strong>, flota y pesa menos dentro del agua), mientras que el músculo y hueso son más densos (<strong>1.100 g/cm³</strong>, tienden a hundirse). Por eso, al pesar a alguien fuera y dentro del agua (<em>hidrodensitometría</em>), podemos deducir qué porcentaje de su cuerpo es grasa.
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>Clasificación de Métodos y Biología del Tejido Adiposo:</strong>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr><th>Tipo de Método</th><th>Principio</th><th>Ejemplos</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Directos</strong></td><td>Manipula tejidos físicos directamente</td><td>Disección de cadáveres</td></tr>
+                <tr><td><strong>Indirectos</strong></td><td>Mide una propiedad física/química sin tocar tejidos (referencia)</td><td>Hidrodensitometría, Pletismografía, DEXA (masa ósea), RMN, TAC (blanco=hueso, gris=aire)</td></tr>
+                <tr><td><strong>Doblemente Indirectos</strong></td><td>Usa ecuaciones predictivas derivadas de métodos indirectos</td><td>Antropometría (pliegues), Bioimpedancia eléctrica (BIA)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Modelo Bicompactimental (Nivel 2):</strong> Divide el cuerpo en <strong>Masa Grasa</strong> (lipídica) y <strong>Masa Libre de Grasa</strong> (hidratación constante del 73% en adultos).</li>
+            <li><strong>Tejido Adiposo (20–25% masa corporal):</strong> Subcutáneo (27–50% de reservas; por cada 1 kg subcutáneo hay 200 g de grasa interna) y Visceral (rodea órganos). Tipos de adipocitos: <strong>Blanco (WAT)</strong> unilocular (almacena energía), <strong>Marrón (BAT)</strong> multilocular (produce calor/termogénesis) y <strong>Beige</strong> (transdiferenciación según estímulo).</li>
+            <li><strong>Ecuaciones de Densidad (DC) y % Grasa:</strong><br>
+            — <em>Durnin &amp; Womersley:</em> <code>DC = c − [m × log(Σ4 pliegues: PCT, PCB, PCsubE, PCCI)]</code><br>
+            — <em>Jackson &amp; Pollock (Hombres 3 sitios: Pectoral, Abdominal, Muslo):</em> <code>DC = 1.10938 − 0.0008267(Σ3) + 0.0000016(Σ3²) − 0.0002574(edad)</code></li>
+          </ul>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>Comparativa de Ecuaciones y Complexión:</strong><br>
+          • <strong>Mujer 45 años (68.5 kg, 1.56 m, IMC = 28.14, Σ4 pliegues = 65 mm, DC = 1.02235 g/mL):</strong><br>
+          — <em>Rathbun:</em> <code>[(5.58 / DC) − 5.094] × 100 = 38.27%</code><br>
+          — <em>Siri (1956):</em> <code>[(4.95 / DC) − 4.50] × 100 = 34.18%</code><br>
+          — <em>Brozek (1963):</em> <code>[(4.57 / DC) − 4.142] × 100 = 32.81%</code><br>
+          — <em>Behnke &amp; Wilmore:</em> <code>[(5.053 / DC) − 4.614] × 100 = 32.85%</code> → <strong>Promedio: 34.52%</strong>.<br>
+          • <strong>Complexión Corporal y Dinamometría (Talla 148 cm, Muñeca 15.3 cm, Húmero 60 mm):</strong><br>
+          — <em>Grant (1980):</em> <code>148 / 15.3 = 9.7</code> (Complexión grande) | <em>Frisancho (1990):</em> <code>(60 / 148) × 100 = 40.5</code> (Complexión mediana).<br>
+          — <em>Dinamometría:</em> Comenzar siempre con <strong>mano izquierda</strong> y tomar <strong>3 medidas por brazo</strong>.
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 🧬 En el Capítulo 4 pasamos de milímetros de pliegues a porcentaje de grasa corporal. ¿Qué parte repasamos?",
+        analogia: "Piensa en un frasco con aceite y agua: el aceite flota arriba porque es menos denso (<strong>0.900 g/cm³</strong>) y el agua queda abajo (<strong>1.000 g/cm³</strong>). En el cuerpo pasa igual: la grasa flota (<strong>0.900</strong>) y el músculo/hueso pesan más (<strong>1.100</strong>).",
+        formulas: "Secuencia de 2 pasos:<br>• <strong>Paso 1:</strong> Calculas Densidad Corporal (DC) con <em>Durnin &amp; Womersley</em> (4 pliegues) o <em>Jackson &amp; Pollock</em> (hombres: pectoral, abdominal, muslo).<br>• <strong>Paso 2:</strong> Conviertes DC a % Grasa con <strong>Siri</strong>: <code>[(4.95 / DC) − 4.50] × 100</code> o <strong>Brozek</strong>: <code>[(4.57 / DC) − 4.142] × 100</code>.",
+        ejemplo: "Si un paciente tiene densidad <strong>DC = 1.050 g/mL</strong> y aplicamos <strong>Siri</strong>:<br>1) Divides <code>4.95 / 1.050 = 4.714</code>.<br>2) Restas <code>4.714 − 4.50 = 0.214</code>.<br>3) Multiplicas por 100 = <strong>21.4% de grasa corporal</strong>.",
+        claves: "Claves seguras de examen:<br>1) Los 5 niveles van de pequeño a grande: <strong>Atómico → Molecular → Celular → Tisular → Corporal Total</strong>.<br>2) Antropometría y bioimpedancia son métodos <strong>doblemente indirectos</strong>.<br>3) Adipocito <strong>marrón (BAT)</strong> produce calor.<br>4) Dinamometría empieza con <strong>mano izquierda, 3 intentos por brazo</strong>.",
+        keywords: {
+          "siri": "La fórmula de <strong>Siri (1956)</strong> convierte la densidad corporal (DC) en porcentaje de grasa: <code>% Grasa = [(4.95 / DC) − 4.50] × 100</code>.",
+          "metodo": "<strong>Directos</strong> (disección de cadáveres), <strong>Indirectos</strong> (DEXA, hidrodensitometría, RMN) y <strong>Doblemente indirectos</strong> (pliegues cutáneos y bioimpedancia).",
+          "adiposo": "El adipocito <strong>Blanco (WAT)</strong> guarda energía, el <strong>Marrón (BAT)</strong> produce calor (termogénesis) y el <strong>Beige</strong> se adapta según estímulos."
+        }
+      },
+      quiz: [
+        { q: "¿Cuáles son los 5 niveles de organización de la composición corporal?", ops: ["Atómico, Molecular, Celular, Tisular y Corporal Total", "Químico, Óseo, Muscular, Visceral y Cutáneo", "Directo, Indirecto, Doble, Simple y Mixto"], ok: 0, exp: "El modelo de Wang organiza el cuerpo desde lo más microscópico (Atómico) hasta el cuerpo completo (Corporal Total)." },
+        { q: "¿A qué categoría metodológica pertenecen la antropometría y la bioimpedancia eléctrica?", ops: ["Métodos directos", "Métodos indirectos", "Métodos doblemente indirectos"], ok: 2, exp: "Son doblemente indirectos porque estiman la composición mediante ecuaciones calibradas contra métodos indirectos." },
+        { q: "Según los supuestos de hidrodensitometría de Behnke, ¿cuál es la densidad de la grasa y del tejido magro?", ops: ["Grasa 1.100 g/cm³ y Magro 0.900 g/cm³", "Grasa 0.900 g/cm³ y Magro 1.100 g/cm³", "Ambos tienen 1.000 g/cm³"], ok: 1, exp: "La grasa es menos densa que el agua (0.900 g/cm³) y el tejido magro es más denso (1.100 g/cm³)." },
+        { q: "¿Qué tipo de adipocito es multilocular y se especializa en producir calor mediante termogénesis?", ops: ["Adipocito blanco (WAT)", "Adipocito marrón (BAT)", "Adipocito visceral"], ok: 1, exp: "El tejido adiposo marrón (BAT) contiene abundantes mitocondrias con UCP1 para generar calor." },
+        { q: "¿Qué pliegues utiliza la ecuación de 3 sitios de Jackson & Pollock para hombres?", ops: ["Tríceps, bíceps y subescapular", "Pectoral, abdominal y muslo", "Cresta ilíaca, supraespinal y pierna"], ok: 1, exp: "La ecuación masculina de 3 pliegues de Jackson & Pollock mide Pectoral, Abdominal y Muslo." },
+        { q: "¿Cuál es la fórmula de Siri (1956) para calcular el porcentaje de grasa a partir de la densidad (DC)?", ops: ["[(4.95 / DC) − 4.50] × 100", "[(4.57 / DC) − 4.142] × 100", "[(5.58 / DC) − 5.094] × 100"], ok: 0, exp: "Siri (1956) usa las constantes 4.95 y 4.50; Brozek (1963) usa 4.57 y 4.142." },
+        { q: "¿Qué instrumento de imagen mide específicamente la densidad mineral ósea como método indirecto?", ops: ["Plicómetro Harpenden", "DEXA (Absorciometría dual de rayos X)", "Dinamómetro hidráulico"], ok: 1, exp: "El DEXA es el estándar de referencia para evaluar densidad mineral ósea además de masa grasa y magra." },
+        { q: "¿Qué medidas relaciona el índice de complexión corporal de Grant (1980)?", ops: ["Diámetro de húmero / Talla", "Talla (cm) / Circunferencia de muñeca (cm)", "Peso / Cintura"], ok: 1, exp: "Grant divide la estatura en cm entre la circunferencia de la muñeca en cm." },
+        { q: "En el protocolo de dinamometría de prensión manual, ¿cómo se ejecuta la prueba?", ops: ["Comenzar con mano derecha, 1 medida por brazo", "Comenzar con mano izquierda, 3 medidas por brazo", "Ambas manos simultáneamente, 2 medidas"], ok: 1, exp: "Por protocolo estandarizado se inicia con la mano izquierda y se registran 3 intentos alternos por brazo." },
+        { q: "¿Por cada kilogramo de grasa subcutánea, cuántos gramos de grasa interna se estiman?", ops: ["50 g", "200 g", "500 g"], ok: 1, exp: "La proporción anatómica estimada es de 200 g de grasa interna por cada 1 kg de tejido adiposo subcutáneo." }
+      ]
+    },
+    {
+      id: 5,
+      titulo: "Capítulo 5: Evaluación Antropométrica por Etapa de Vida",
+      resumen: "Pediatría (Gómez, Waterlow, Z-Score, Gray/Tanner), Adolescencia (Deurenberg), Adulto/Mayor (ICC, ICT, RFM, cAMBr) y Embarazo.",
+      html: `
+        <div class="bloque-visual">
+          <strong>Evaluación Específica por Etapa Biológica:</strong>
+          <div class="flujo-grid">
+            <div class="nodo">Pediatría<br><small>Z-Score, Gómez, Waterlow</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">Adolescencia<br><small>Deurenberg y Áreas Brazo</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">Adulto y Mayor<br><small>ICC, ICT, RFM, cAMBr</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">Embarazo<br><small>PeIMCpg y Fases</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>1. Pediatría y Adolescencia:</strong>
+          <ul>
+            <li><strong>Puntuación Z:</strong> <code>Z = (Valor del sujeto − Media) / Desviación estándar</code>.<br>
+            <em>Caso Niña 4a 11m (110 cm, 24 kg):</em> P/E = +2.0 (elevado) | T/E = −0.23 (normal) | P/T = +2.7 (sobrepeso).</li>
+            <li><strong>Gómez (P/E) y Waterlow (P/T aguda, T/E crónica):</strong><br>
+            <em>Caso Niño 1a 11m (8.6 kg, 79 cm; ideales P/E=12 kg, T/E=86.9 cm, P/T=10.3 kg):</em><br>
+            P/E = <code>(8.6/12)×100 = 71.7%</code> (<strong>2.º grado, desnutrición moderada</strong>) | P/T = <code>83.5%</code> (Grado I) | T/E = <code>90.9%</code> (Grado I).</li>
+            <li><strong>Talla Blanco Familiar (Papá 170 cm, Mamá 162 cm):</strong><br>
+            — <em>Gray (1948):</em> Niño = <code>[170 + (162×13/12)]/2 = 172.75 cm</code> | Niña = <code>[162 + (170×13/12)]/2 = 173.08 cm</code>.<br>
+            — <em>Tanner (1989):</em> Niño = <code>[170 + (162+13)]/2 = 172.5 cm</code> | Niña = <code>[170 + (162−13)]/2 = 159.5 cm</code>.</li>
+            <li><strong>Adolescente 12 años (39.9 kg, 140 cm, IMC=20.36, Σ4=44 mm, DC=1.0435):</strong><br>
+            Deurenberg &amp; Weststrate (1989) = <strong>17.98%</strong> (Normal) | Deurenberg (1991) = <strong>23.74%</strong> (Moderadamente elevada).</li>
+          </ul>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>2. Adulto, Adulto Mayor y Mujer Embarazada:</strong>
+          <ul>
+            <li><strong>Riesgo Cardiometabólico (Mujer 42 años: 70 kg, 1.48 m, cintura 90 cm, cadera 112 cm):</strong><br>
+            IMC = <strong>32 kg/m²</strong> (Obesidad I) | ICC = <code>90/112 = 0.80</code> (Ginecoide vs. Androide) | ICT (Srinivasan) = <code>90/148 = 0.60</code> (Riesgo cardiometabólico).<br>
+            <strong>RFM (Masa Grasa Relativa):</strong> <code>64 − [20 × (1.48 / 0.90)] + (12 × 1) = 43.11%</code>.</li>
+            <li><strong>Áreas Corregidas del Brazo (Restar hueso: −10 cm² hombres, −6.5 cm² mujeres):</strong><br>
+            <em>Mujer 45 años (CBr 31.3 cm, PCT 18 mm):</em> <code>ABr = 31.3² / 4π = 77.96 cm²</code> | <code>cAMBr = 52.33 − 6.5 = 45.84 cm²</code> (P85–90, arriba del promedio) | <code>cAGBr = 77.96 − (45.84 + 6.5) = 25.62 cm²</code> (P25–50, grasa promedio).</li>
+            <li><strong>Embarazo (Fases Anabólica y Catabólica; &lt;P10 Hipotrofia, P10–90 Óptimo, &gt;P90 Hipertrofia):</strong><br>
+            <em>Caso (Peso pregestacional 60 kg, actual 65 kg, talla 1.45 m, 22 SG):</em> <code>IMCpg = 28.53 kg/m²</code> (Obesidad) → <code>PeIMCpg = 60 + (0.183 × 22) = 64.03 kg</code> → Adecuación = <code>(65 / 64.03) × 100 = 101.5%</code> (<strong>Adecuado</strong>; normal: 90–110%).</li>
+          </ul>
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 👶🤰 En el Capítulo 5 cambian las fórmulas según la edad (niños, adultos y embarazo). ¿Cuál etapa revisamos?",
+        analogia: "Imagina el corte transversal de un brazo como una dona:<br>• La circunferencia completa es el <strong>Área Total (ABr)</strong>.<br>• La capa de glaseado de afuera es la grasa (<strong>AGBr</strong>).<br>• El pan de adentro es el músculo (<strong>AMBr</strong>), pero en adultos le restamos el hueso del centro: <strong>−10 cm²</strong> (hombres) o <strong>−6.5 cm²</strong> (mujeres).",
+        formulas: "Fórmulas más preguntadas:<br>• <strong>Z-Score:</strong> <code>(Valor − Media) / DE</code>.<br>• <strong>Tanner (1989):</strong> Niño = <code>[Papá + (Mamá + 13)] / 2</code> | Niña = <code>[Papá + (Mamá − 13)] / 2</code>.<br>• <strong>ICT (Srinivasan):</strong> <code>Cintura / Talla</code> (≥ 0.50 = riesgo cardiometabólico).<br>• <strong>Embarazo:</strong> Adecuación normal del peso esperado = <strong>90% a 110%</strong>.",
+        ejemplo: "Ejemplo de <strong>Talla Blanco (Tanner)</strong> para una niña cuyo papá mide 170 cm y mamá 162 cm:<br>1) Restas 13 a mamá: <code>162 − 13 = 149</code>.<br>2) Sumas papá: <code>170 + 149 = 319</code>.<br>3) Divides entre 2 = <strong>159.5 cm</strong>.",
+        claves: "Para el quiz recuerda:<br>1) <strong>Waterlow P/T</strong> mide desnutrición <em>aguda</em>; <strong>T/E</strong> mide <em>crónica</em>.<br>2) <strong>Gómez</strong> 60–74% (como 71.7%) es <strong>2.º grado (moderada)</strong>.<br>3) Constante ósea en cAMBr: <strong>10 hombres / 6.5 mujeres</strong>.<br>4) Embarazo: fase <em>anabólica</em> desarrolla órganos maternos; &lt;P10 es <strong>hipotrofia</strong>.",
+        keywords: {
+          "waterlow": "<strong>Waterlow</strong> separa el tiempo: <strong>P/T</strong> mide desnutrición <em>aguda</em> y <strong>T/E</strong> mide desnutrición <em>crónica</em>.",
+          "brazo": "Para el <strong>Área Muscular del Brazo corregida (cAMBr)</strong> se resta el hueso: <strong>−10 cm² en hombres</strong> y <strong>−6.5 cm² en mujeres</strong>.",
+          "embarazo": "El embarazo tiene fase <strong>Anabólica</strong> (crecen órganos maternos) y <strong>Catabólica</strong> (nutrientes al feto). El peso adecuado es <strong>90–110%</strong> y &lt;P10 es <strong>hipotrofia</strong>."
+        }
+      },
+      quiz: [
+        { q: "¿Cuál es la fórmula para calcular la Puntuación Z en antropometría pediátrica?", ops: ["(Valor del sujeto − Media) / Desviación estándar", "(Valor real / Valor ideal) × 100", "(Media − Valor del sujeto) × DE"], ok: 0, exp: "La puntuación Z mide cuántas desviaciones estándar se aleja el niño respecto a la mediana de referencia." },
+        { q: "En la clasificación de Waterlow, ¿qué indicador evalúa la desnutrición aguda (emaciación)?", ops: ["Talla para la edad (T/E)", "Peso para la talla (P/T)", "Perímetro cefálico"], ok: 1, exp: "El peso para la talla (P/T) refleja pérdidas recientes de peso (emaciación o desnutrición aguda)." },
+        { q: "¿Cómo calcula Tanner (1989) la talla blanco familiar esperada para una niña?", ops: ["[Talla papá + (Talla mamá + 13)] / 2", "[Talla papá + (Talla mamá − 13)] / 2", "[Talla mamá + (Talla papá × 13/12)] / 2"], ok: 1, exp: "En Tanner para niñas se restan 13 cm a la talla paterna/materna combinada: [Papá + (Mamá − 13)] / 2." },
+        { q: "¿Qué valor de Índice Cintura/Talla (ICT de Srinivasan) indica riesgo cardiometabólico?", ops: ["≥ 0.50 (ej. 0.60)", "< 0.40", "Exactamente 0.25"], ok: 0, exp: "La regla clínica establece que la cintura debe ser menor a la mitad de la estatura (ICT ≥ 0.50 indica riesgo)." },
+        { q: "Al calcular el Área Muscular del Brazo corregida (cAMBr) en adultos, ¿qué constante ósea se resta?", ops: ["10 cm² en hombres y 6.5 cm² en mujeres", "6.5 cm² en hombres y 10 cm² en mujeres", "5 cm² en ambos sexos"], ok: 0, exp: "Heymsfield resta 10 cm² en hombres y 6.5 cm² en mujeres para descontar el área del húmero." },
+        { q: "¿Qué caracteriza a la fase 'anabólica' del embarazo?", ops: ["Movilización acelerada de reservas maternas para el feto", "Aumento y desarrollo de órganos maternos, apetito y hormonas", "Pérdida fisiológica de peso materno"], ok: 1, exp: "Durante la primera mitad (anabólica) la madre construye reservas y desarrolla tejidos gestacionales." },
+        { q: "En evaluación gestacional, ¿qué rango de porcentaje de peso esperado se considera adecuado?", ops: ["70% a 85%", "90% a 110%", "> 120%"], ok: 1, exp: "Una adecuación entre 90% y 110% respecto al peso esperado para la semana de gestación es normal." },
+        { q: "En curvas gestacionales, ¿cómo se clasifica un crecimiento ubicado por debajo del percentil 10 (<P10)?", ops: ["Hipertrofia", "Óptimo", "Hipotrofia"], ok: 2, exp: "<P10 corresponde a hipotrofia (bajo crecimiento), P10–90 es óptimo y >P90 es hipertrofia." },
+        { q: "¿Qué variables requiere la ecuación de Masa Grasa Relativa (RFM)?", ops: ["Talla, circunferencia de cintura y sexo", "Peso, pliegue tricipital y edad", "Circunferencia de cadera y muñeca"], ok: 0, exp: "RFM estima el % de grasa corporal usando únicamente estatura, cintura y sexo (sin necesidad de báscula)." },
+        { q: "Un niño presenta P/E = 71.7% según la clasificación de Gómez. ¿A qué grado corresponde?", ops: ["Normal", "1.er grado (leve)", "2.º grado (desnutrición moderada)"], ok: 2, exp: "En Gómez: 76–90% es 1.er grado (leve), 61–75% es 2.º grado (moderada) y ≤60% es 3.er grado (severa)." }
+      ]
+    },
+    {
+      id: 6,
+      titulo: "Capítulo 6: Evaluación Dietética y Cálculo de Menús",
+      resumen: "Encuestas dietéticas (R24h, CFCA, Diario, Doble Pesada), peso bruto vs neto, factores de cocción y cálculo nutrimental.",
+      html: `
+        <div class="bloque-visual">
+          <strong>Flujo de Cálculo Dietético:</strong>
+          <div class="flujo-grid">
+            <div class="nodo">1. Encuesta<br><small>R24h, CFCA, Diario</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">2. Peso Neto<br><small>Bruto × % Comestible</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">3. Cocción<br><small>Crudo ↔ Cocido</small></div>
+            <span class="flecha">→</span>
+            <div class="nodo">4. Nutrimentos<br><small>Kcal, CHO, Fibra</small></div>
+          </div>
+        </div>
+
+        <div class="cuadro-analogia">
+          <strong>Analogía Visual — Comprar fruta con cáscara y cocinar arroz:</strong><br>
+          Si compras 100 g de plátano, no te comes la cáscara (eso diferencia el <strong>Peso Bruto</strong> del <strong>Peso Neto</strong>). Y si cocinas frijoles o arroz, absorben agua y triplican su peso; por eso antes de buscar sus calorías en tablas de alimentos crudos hay que devolverlos matemáticamente a su <strong>peso en crudo</strong>.
+        </div>
+
+        <div class="cuadro-tecnico">
+          <strong>Comparativa de Métodos Dietéticos y Reglas de Conversión:</strong>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr><th>Método</th><th>Temporalidad</th><th>Enfoque</th><th>Ventaja / Limitación</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Recordatorio 24 h (R24h)</strong></td><td>Retrospectivo</td><td>Cuantitativo (1 o 3 días)</td><td>Evalúa porciones exactas, pero <strong>no</strong> mide hábitos y depende de la memoria.</td></tr>
+                <tr><td><strong>CFCA</strong></td><td>Retrospectivo</td><td>Hábitos (cuali / semicuantitativo)</td><td>Identifica patrones de consumo habitual a largo plazo.</td></tr>
+                <tr><td><strong>Diario Dietético</strong></td><td>Prospectivo</td><td>Cuantitativo (mín. 3 días)</td><td>Es el más preciso porque se anota al momento de comer.</td></tr>
+                <tr><td><strong>Pesadas / Bromatología</strong></td><td>Prospectivo</td><td>Doble pesada o laboratorio</td><td>Pesa antes y después de comer; bromatología analiza ceniza, proteína, grasa, fibra y CHO.</td></tr>
+                <tr><td><strong>Historia Dietética</strong></td><td>Retro + Prospectivo</td><td>Cuali y cuantitativo</td><td>Integra R24h + CFCA + diario; desventaja: requiere mucho tiempo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Carnes (pierden agua al cocinarse):</strong> <code>Masa cruda = Masa cocida × Factor de cocción</code>.</li>
+            <li><strong>Leguminosas, pasta y cereales (absorben agua):</strong> <code>Masa cruda = Masa cocida ÷ Factor de cocción</code> (Ej. <code>20 g frijoles cocidos ÷ 3 = 6.7 g frijol crudo</code>).</li>
+          </ul>
+        </div>
+
+        <div class="cuadro-interactivo">
+          <strong>🥗 Calculadora Rápida de Peso Neto y Factor de Cocción:</strong>
+          <div class="calc-row">
+            <label>Peso cocido/bruto (g): <input type="number" id="diet-peso" value="20" style="width:80px;"></label>
+            <label>Factor o %: <input type="number" id="diet-factor" value="3" step="0.01" style="width:75px;"></label>
+            <select id="diet-tipo">
+              <option value="leguminosa">Leguminosa/Cereal cocido → Crudo (÷)</option>
+              <option value="carne">Carne cocida → Cruda (×)</option>
+              <option value="neto">Peso Bruto → Peso Neto (% comestible)</option>
+            </select>
+            <button class="btn-sec" onclick="calcularDietetica()">Calcular</button>
+          </div>
+          <div id="res-calc-diet" style="margin-top:8px; font-weight:600; color:var(--accent);"></div>
+        </div>
+
+        <div class="cuadro-clinico">
+          <strong>Tabla Resuelta del Menú Completo:</strong>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr><th>Alimento</th><th>% Comestible</th><th>Peso Bruto</th><th>Peso Neto</th><th>Energía</th><th>Fibra</th><th>CHO</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Leche entera de vaca</td><td>100%</td><td>240 mL</td><td>240 mL</td><td>148.80 kcal</td><td>0.00 g</td><td>11.78 g</td></tr>
+                <tr><td>Azúcar</td><td>100%</td><td>10 g</td><td>10 g</td><td>38.00 kcal</td><td>0.00 g</td><td>9.80 g</td></tr>
+                <tr><td>Huevo</td><td>88%</td><td>50 g</td><td>44 g</td><td>67.76 kcal</td><td>0.00 g</td><td>0.49 g</td></tr>
+                <tr><td>Nopales</td><td>78%</td><td>60 g</td><td>46.8 g</td><td>12.16 kcal</td><td>1.75 g</td><td>2.80 g</td></tr>
+                <tr><td>Aceite de girasol</td><td>100%</td><td>2.5 mL</td><td>2.5 mL</td><td>22.50 kcal</td><td>0.00 g</td><td>0.00 g</td></tr>
+                <tr><td>Tortilla maíz blanco</td><td>100%</td><td>30 g</td><td>30 g</td><td>54.00 kcal</td><td>0.36 g</td><td>11.88 g</td></tr>
+                <tr><td>Guayabas</td><td>82%</td><td>135 g</td><td>110.7 g</td><td>75.28 kcal</td><td>6.20 g</td><td>15.85 g</td></tr>
+                <tr><th>TOTAL DEL MENÚ</th><th>—</th><th>—</th><th>—</th><th>419.34 kcal</th><th>8.31 g</th><th>52.00 g</th></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `,
+      chatTutor: {
+        bienvenida: "¡Hola May! 🥗 En el Capítulo 6 vemos encuestas dietéticas y conversiones de peso. ¿Qué parte quieres repasar?",
+        analogia: "Piensa en una esponja seca vs. mojada:<br>• El arroz o frijol crudo es como una esponja seca (pesa poquito). Al hervirlo absorbe agua y pesa 3 veces más; por eso para saber cuánto frijol crudo era, <strong>divides</strong> entre 3.<br>• La carne es al revés: al asarla suelta jugo y se encoge, así que para saber cuánto pesaba cruda, <strong>multiplicas</strong>.",
+        formulas: "Las 3 conversiones clave:<br>1) <strong>Peso Neto:</strong> <code>Peso Bruto × (% Comestible / 100)</code>.<br>2) <strong>Leguminosas/Cereales cocidos → Crudo:</strong> <code>Peso cocido ÷ Factor</code>.<br>3) <strong>Carnes cocidas → Crudo:</strong> <code>Peso cocido × Factor</code>.",
+        ejemplo: "Ejemplo de <strong>Peso Neto</strong>: Tienes <strong>135 g</strong> de guayabas (peso bruto con semillas/cáscara) y su parte comestible es <strong>82%</strong>:<br><code>135 × 0.82 = 110.7 g de peso neto</code> (sobre esos 110.7 g calculas las calorías).",
+        claves: "Para el último quiz recuerda:<br>1) <strong>R24h</strong> mide cantidad reciente, <strong>CFCA</strong> mide hábitos.<br>2) <strong>Diario dietético</strong> (mín. 3 días) es el más preciso por ser prospectivo.<br>3) Frijoles/arroz cocidos a crudo se <strong>dividen (÷)</strong>.<br>4) Carnes cocidas a crudo se <strong>multiplican (×)</strong>.<br>5) Nutrimento No Determinado se deja <strong>vacío o N.D.</strong> (nunca 0).",
+        keywords: {
+          "coccion": "Regla de oro: si absorbe agua (frijol, arroz, pasta) se <strong>divide</strong>; si pierde agua (carne, pollo) se <strong>multiplica</strong>.",
+          "encuesta": "<strong>R24h</strong> es cuantitativo reciente; <strong>CFCA</strong> mide hábitos; <strong>Diario Dietético</strong> es prospectivo y el más preciso.",
+          "neto": "El <strong>Peso Neto</strong> es la porción comestible sin cáscara ni hueso: <code>Peso Bruto × (% Comestible / 100)</code>."
+        }
+      },
+      quiz: [
+        { q: "¿Cuál es la principal diferencia entre el Recordatorio de 24 horas y el CFCA?", ops: ["El R24h evalúa hábitos y el CFCA porciones", "El R24h es cuantitativo reciente y no mide hábitos; el CFCA evalúa hábitos", "Ambos son métodos prospectivos"], ok: 1, exp: "Un solo R24h registra lo comido el día anterior (cantidad), mientras que el CFCA identifica patrones habituales." },
+        { q: "¿Qué característica hace que el Diario Dietético (mínimo 3 días) sea el más preciso?", ops: ["Es prospectivo (se registra al momento de consumir)", "No requiere pesar ni medir porciones", "Evalúa únicamente micronutrimentos"], ok: 0, exp: "Al anotarse en tiempo real mientras se come, elimina el sesgo de memoria del paciente." },
+        { q: "¿Qué diferencia al Peso Bruto del Peso Neto?", ops: ["El peso bruto es el alimento cocido y el neto el crudo", "El peso bruto incluye partes no comestibles (cáscara/hueso) y el neto es solo la porción comestible", "Son exactamente iguales en todas las frutas"], ok: 1, exp: "El peso bruto es tal como se compra; al restar desechos (cáscara, semillas, hueso) queda el peso neto." },
+        { q: "Si un huevo pesa 50 g brutos y su porcentaje comestible es 88%, ¿cuál es su peso neto?", ops: ["44 g", "48 g", "56.8 g"], ok: 0, exp: "50 g × 0.88 = 44 g de parte comestible (descontando el 12% del cascarón)." },
+        { q: "Para calcular el peso en crudo de leguminosas, pastas o cereales a partir de su peso cocido, ¿qué operación se aplica?", ops: ["Masa cocida × Factor de cocción", "Masa cocida ÷ Factor de cocción", "Masa cocida − Factor de cocción"], ok: 1, exp: "Como absorben agua y aumentan de peso al hervirse, se divide el peso cocido entre el factor de rendimiento." },
+        { q: "Una paciente consumió 20 g de frijoles cocidos (factor de cocción = 3). ¿A cuánto frijol crudo equivale?", ops: ["60 g", "6.7 g", "17 g"], ok: 1, exp: "20 g cocidos ÷ 3 = 6.67 g (≈ 6.7 g) de frijol en crudo." },
+        { q: "¿Cómo se convierte la masa cocida de carnes a su equivalente en crudo?", ops: ["Masa cocida × Factor de cocción", "Masa cocida ÷ Factor de cocción", "No requiere conversión"], ok: 0, exp: "Las carnes pierden agua y se encogen al cocinarse, por lo que se multiplica para recuperar su peso crudo." },
+        { q: "¿Cuál es la principal desventaja de aplicar una Historia Dietética completa?", ops: ["No evalúa hábitos alimentarios", "El tiempo elevado que requiere su aplicación", "Solo es cualitativa"], ok: 1, exp: "Al combinar R24h, CFCA y diario dietético, requiere bastante tiempo de entrevista y análisis." },
+        { q: "En el método de doble pesada, ¿qué procedimiento realiza el evaluador?", ops: ["Pesa el alimento servido, el paciente come y se vuelve a pesar lo sobrante", "Pesa al paciente antes y después de comer", "Analiza cenizas y fibra en laboratorio"], ok: 0, exp: "La diferencia entre el plato servido y los sobrantes determina exactamente cuánto ingirió el paciente." },
+        { q: "En las hojas de cálculo dietético, ¿cómo se representa un nutrimento 'No Determinado'?", ops: ["Con el número 0 obligatorio", "Como celda vacía o N.D.", "Con el valor promedio del grupo"], ok: 1, exp: "Poner 0 alteraría los promedios reales; cuando un dato no está analizado en tablas se deja vacío o como N.D." }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // SIMULADORES INTERACTIVOS
+  // =========================================================================
+  function simularImcMna() {
+    const p = parseFloat(document.getElementById("mna-peso").value);
+    const t = parseFloat(document.getElementById("mna-talla").value);
+    if (!p || !t) return;
+    const imc = p / (t * t);
+    let pts = 3;
+    if (imc < 19) pts = 0;
+    else if (imc < 21) pts = 1;
+    else if (imc < 23) pts = 2;
+    document.getElementById("res-sim-mna").textContent = `IMC = ${imc.toFixed(2)} kg/m² → Equivale a ${pts} puntos en el ítem F1 del MNA-SF.`;
+  }
+
+  function armarPes() {
+    const p = document.getElementById("pes-p").value.trim() || "[Problema]";
+    const e = document.getElementById("pes-e").value.trim() || "[Etiología]";
+    const s = document.getElementById("pes-s").value.trim() || "[Signos y Síntomas]";
+    document.getElementById("res-pes-armado").innerHTML = `Enunciado resultante: <u>${p}</u> <strong>relacionado con</strong> <u>${e}</u> <strong>evidenciado por</strong> <u>${s}</u>.`;
+  }
+
+  function calcularEtm() {
+    const sd2 = parseFloat(document.getElementById("etm-sd2").value);
+    const n = parseFloat(document.getElementById("etm-n").value);
+    const media = parseFloat(document.getElementById("etm-media").value);
+    if (!sd2 || !n || !media) return;
+    const etmAbs = Math.sqrt(sd2 / (2 * n));
+    const etmRel = (etmAbs / media) * 100;
+    const eed = etmAbs * Math.SQRT2;
+    document.getElementById("res-calc-etm").textContent = `ETM Absoluto = ${etmAbs.toFixed(2)} mm | ETM Relativo = ${etmRel.toFixed(2)}% | EED = ${eed.toFixed(2)} mm`;
+  }
+
+  function calcularDietetica() {
+    const peso = parseFloat(document.getElementById("diet-peso").value);
+    const factor = parseFloat(document.getElementById("diet-factor").value);
+    const tipo = document.getElementById("diet-tipo").value;
+    if (!peso || !factor) return;
+    let res = 0;
+    let texto = "";
+    if (tipo === "leguminosa") {
+      res = peso / factor;
+      texto = `${peso} g cocidos ÷ ${factor} = ${res.toFixed(2)} g en crudo.`;
+    } else if (tipo === "carne") {
+      res = peso * factor;
+      texto = `${peso} g cocidos × ${factor} = ${res.toFixed(2)} g en crudo.`;
+    } else {
+      res = peso * (factor / 100);
+      texto = `${peso} g brutos × ${factor}% = ${res.toFixed(2)} g netos comestibles.`;
+    }
+    document.getElementById("res-calc-diet").textContent = texto;
+  }
+
+  // =========================================================================
+  // MOTOR DE CONVERSACIÓN CON EL MAPACHE + ENVÍO DIRECTO A ALEKEY
+  // =========================================================================
+  function agregarBurbuja(autor, htmlTexto, esMay = false) {
+    const contenedor = document.getElementById("chat-conversacion");
+    const div = document.createElement("div");
+    div.className = `burbuja ${esMay ? "burbuja-may" : "burbuja-mapache"}`;
+    div.innerHTML = `<span class="burbuja-autor">${autor}</span>${htmlTexto}`;
+    contenedor.appendChild(div);
+    contenedor.scrollTop = contenedor.scrollHeight;
+  }
+
+  function iniciarChatCapitulo(cap) {
+    const contenedor = document.getElementById("chat-conversacion");
+    contenedor.innerHTML = "";
+    ultimaDudaMay = "";
+    agregarBurbuja("🦝 Tu Guía Mapache", cap.chatTutor.bienvenida, false);
+  }
+
+  function generarRespuestaMapache(textoUsuario) {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    const t = textoUsuario.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if (t.includes("analogia") || t.includes("ejemplo facil") || t.includes("otras palabras")) {
+      return cap.chatTutor.analogia;
+    }
+    if (t.includes("formula") || t.includes("regla") || t.includes("paso a paso") || t.includes("calcula")) {
+      return cap.chatTutor.formulas;
+    }
+    if (t.includes("ejemplo") || t.includes("ejercicio") || t.includes("caso")) {
+      return cap.chatTutor.ejemplo;
+    }
+    if (t.includes("quiz") || t.includes("clave") || t.includes("importante") || t.includes("examen")) {
+      return cap.chatTutor.claves;
+    }
+
+    for (const [clave, respuesta] of Object.entries(cap.chatTutor.keywords)) {
+      if (t.includes(clave)) {
+        return respuesta;
+      }
+    }
+
+    return `${cap.chatTutor.analogia}<br><br>💡 <strong>Tip extra:</strong> ${cap.chatTutor.claves}<br><br>Si quieres preguntarle algo más específico a <strong>Alekey</strong>, presiona el botón verde <strong>«📲 Mandar a Alekey»</strong> de abajo.`;
+  }
+
+  function enviarPreguntaRapida(texto) {
+    document.getElementById("input-pregunta-chat").value = texto;
+    enviarMensajeChat();
+  }
+
+  function enviarMensajeChat() {
+    const input = document.getElementById("input-pregunta-chat");
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    ultimaDudaMay = texto;
+    input.value = "";
+    agregarBurbuja("💬 May", texto, true);
+
+    actualizarDockMapache(
+      "think",
+      "🦝 Pensando...",
+      "Déjame explicártelo de forma súper clara, May...",
+      false
+    );
+
+    setTimeout(() => {
+      const respuesta = generarRespuestaMapache(texto);
+      agregarBurbuja("🦝 Tu Guía Mapache", respuesta, false);
+      actualizarDockMapache(
+        "wave",
+        "🦝 ¡Listo, May!",
+        "¿Quedó más claro? Si quieres, mándaselo también a Alekey.",
+        false
+      );
+    }, 500);
+  }
+
+  function construirMensajeParaAlekey() {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    const dudaActual = document.getElementById("input-pregunta-chat").value.trim() || ultimaDudaMay || "No entendí bien esta parte del tema, ¿me lo explicas con otro ejemplo?";
+    return `¡Hola Alekey! 🦝📚 Estoy estudiando *${cap.titulo}* y tengo esta duda:\n\n"${dudaActual}"`;
+  }
+
+  function mandarDudaWhatsApp() {
+    const mensaje = construirMensajeParaAlekey();
+    const url = `https://wa.me/${TELEFONO_ALEKEY}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, "_blank");
+  }
+
+  function copiarDudaParaAlekey() {
+    const mensaje = construirMensajeParaAlekey();
+    navigator.clipboard.writeText(mensaje).then(() => {
+      agregarBurbuja("🦝 Tu Guía Mapache", "✅ ¡Listo, May! Ya copié tu pregunta. Solo pégala en el chat con Alekey.", false);
+    });
+  }
+
+  // =========================================================================
+  // QUIZ INTERACTIVO UNO A UNO CON REACCIÓN INMEDIATA DEL MAPACHE
+  // =========================================================================
+  let quizIndiceActual = 0;
+  let quizAciertos = 0;
+  let quizRespondida = false;
+
+  function abrirQuizActual() {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    quizIndiceActual = 0;
+    quizAciertos = 0;
+    quizRespondida = false;
+
+    document.getElementById("quiz-cap-tag").textContent = `QUIZ — CAPÍTULO ${cap.id}`;
+    document.getElementById("titulo-quiz").textContent = `Quiz Interactivo: ${cap.titulo}`;
+    document.getElementById("zona-quiz-activo").style.display = "block";
+    document.getElementById("zona-quiz-final").style.display = "none";
+
+    renderizarPreguntaActual();
+    cambiarVista("vista-quiz");
+  }
+
+  function renderizarPreguntaActual() {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    const total = cap.quiz.length;
+    const item = cap.quiz[quizIndiceActual];
+    quizRespondida = false;
+
+    document.getElementById("quiz-contador").textContent = `Pregunta ${quizIndiceActual + 1} de ${total}`;
+    document.getElementById("quiz-puntaje-vivo").textContent = `✅ Aciertos: ${quizAciertos}`;
+    document.getElementById("quiz-barra-progreso").style.width = `${((quizIndiceActual + 1) / total) * 100}%`;
+
+    // Escenario mapache atento
+    const escenario = document.getElementById("quiz-escenario");
+    escenario.classList.remove("esc-acierto", "esc-error");
+    const tamGrande = window.innerWidth <= 640 ? 64 : 78;
+    document.getElementById("quiz-mapache-avatar").innerHTML = crearSvgMapache("study", tamGrande);
+    document.getElementById("quiz-mapache-frase").textContent =
+      quizIndiceActual === 0
+        ? "¡Primera pregunta, May! Lee con calma y elige tu respuesta 🦝✨"
+        : `Pregunta ${quizIndiceActual + 1}: ¡Tú puedes, May! Analiza las opciones.`;
+
+    actualizarDockMapache(
+      "study",
+      `📝 Pregunta ${quizIndiceActual + 1} de ${total}`,
+      "Elige la respuesta que consideres correcta.",
+      false
+    );
+
+    const letras = ["A", "B", "C", "D"];
+    let botonesHtml = "";
+    item.ops.forEach((op, idx) => {
+      botonesHtml += `
+        <button class="opcion-btn" id="op_btn_${idx}" onclick="seleccionarRespuesta(${idx})">
+          <span class="opcion-letra">${letras[idx]}</span>
+          <span>${op}</span>
+        </button>
+      `;
+    });
+
+    const esUltima = quizIndiceActual === total - 1;
+    document.getElementById("quiz-pregunta-contenedor").innerHTML = `
+      <div style="font-size:1.06rem; font-weight:700; color:#0f172a; margin-bottom:12px;">
+        ${quizIndiceActual + 1}. ${item.q}
+      </div>
+      <div>${botonesHtml}</div>
+      <div class="feedback-inmediato" id="feedback-pregunta"></div>
+      <button class="btn-siguiente-preg" id="btn-sig-preg" onclick="siguientePregunta()">
+        ${esUltima ? "Ver Resultado Final 🏆" : "Siguiente Pregunta →"}
+      </button>
+    `;
+  }
+
+  function seleccionarRespuesta(indiceElegido) {
+    if (quizRespondida) return;
+    quizRespondida = true;
+
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    const item = cap.quiz[quizIndiceActual];
+    const esCorrecta = indiceElegido === item.ok;
+
+    // Deshabilitar botones y colorear
+    item.ops.forEach((_, idx) => {
+      const btn = document.getElementById(`op_btn_${idx}`);
+      btn.disabled = true;
+      if (idx === item.ok) {
+        btn.classList.add("correcta");
+      } else if (idx === indiceElegido && !esCorrecta) {
+        btn.classList.add("incorrecta");
+      }
+    });
+
+    const escenario = document.getElementById("quiz-escenario");
+    const tamGrande = window.innerWidth <= 640 ? 64 : 78;
+    const fb = document.getElementById("feedback-pregunta");
+    fb.style.display = "block";
+
+    if (esCorrecta) {
+      quizAciertos++;
+      document.getElementById("quiz-puntaje-vivo").textContent = `✅ Aciertos: ${quizAciertos}`;
+
+      escenario.classList.add("esc-acierto");
+      document.getElementById("quiz-mapache-avatar").innerHTML = crearSvgMapache("celebrate", tamGrande);
+      document.getElementById("quiz-mapache-frase").innerHTML =
+        "🎉 <strong>¡Esooo, May! ¡Respuesta correcta!</strong> ¡Sigue así!";
+      lanzarFiguritasFestejo("quiz-mapache-avatar");
+
+      actualizarDockMapache(
+        "celebrate",
+        "🎉 ¡Correcto, May!",
+        `¡Excelente! Llevas ${quizAciertos} acierto(s).`,
+        false
+      );
+      lanzarFiguritasFestejo("mapache-dock-avatar");
+
+      fb.className = "feedback-inmediato ok";
+      fb.innerHTML = `✅ <strong>¡Muy bien!</strong> ${item.exp}`;
+    } else {
+      escenario.classList.add("esc-error");
+      document.getElementById("quiz-mapache-avatar").innerHTML = crearSvgMapache("encourage", tamGrande);
+      document.getElementById("quiz-mapache-frase").innerHTML =
+        "💪 <strong>¡No pasa nada, May! Vamos, tú puedes.</strong> Mira la explicación para la siguiente:";
+
+      actualizarDockMapache(
+        "encourage",
+        "💪 ¡Vamos, tú puedes!",
+        "No te desanimes, revisa el tip y vamos por la siguiente.",
+        false
+      );
+
+      fb.className = "feedback-inmediato mal";
+      fb.innerHTML = `💡 <strong>La respuesta correcta es la ${["A", "B", "C"][item.ok]}:</strong> ${item.exp}`;
+    }
+
+    document.getElementById("btn-sig-preg").style.display = "block";
+  }
+
+  function siguientePregunta() {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    if (quizIndiceActual < cap.quiz.length - 1) {
+      quizIndiceActual++;
+      renderizarPreguntaActual();
+    } else {
+      mostrarResultadoFinalQuiz();
+    }
+  }
+
+  function mostrarResultadoFinalQuiz() {
+    const cap = CAPITULOS.find(c => c.id === capituloActualId);
+    const total = cap.quiz.length;
+    const aprobado = quizAciertos >= 8;
+
+    document.getElementById("zona-quiz-activo").style.display = "none";
+    const zonaFinal = document.getElementById("zona-quiz-final");
+    zonaFinal.style.display = "block";
+
+    if (aprobado) {
+      if (!progreso.completados.includes(cap.id)) progreso.completados.push(cap.id);
+      if (cap.id < CAPITULOS.length) {
+        progreso.desbloqueados = Math.max(progreso.desbloqueados, cap.id + 1);
+      }
+      guardarProgreso();
+
+      actualizarDockMapache(
+        "celebrate",
+        `🏆 ¡Aprobado (${quizAciertos}/${total})!`,
+        "¡Lo lograste, May! Desbloqueaste el siguiente capítulo.",
+        false
+      );
+      lanzarFiguritasFestejo("mapache-dock-avatar");
+
+      zonaFinal.innerHTML = `
+        <div class="resultado-final-card" style="background:var(--success-soft); border:2px solid var(--success);">
+          <div class="avatar-contenedor" id="final-mapache-slot" style="width:110px; height:110px; margin:0 auto 12px; background:#fff; border-radius:24px;"></div>
+          <h2 style="margin:0 0 8px; color:#065f46;">🎉 ¡Felicidades, May! Obtuviste ${quizAciertos}/${total}</h2>
+          <p style="margin:0 0 18px; color:#065f46; font-size:1rem;">
+            ${cap.id < CAPITULOS.length
+              ? `¡Superaste el mínimo de 8/10! Ya tienes desbloqueado el <strong>Capítulo ${cap.id + 1}</strong>.`
+              : `¡Completaste con éxito los 6 capítulos de Evaluación del Estado Nutricio!`}
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            ${cap.id < CAPITULOS.length ? `<button class="btn-primario" style="width:auto;" onclick="abrirCapitulo(${cap.id + 1})">Ir al Capítulo ${cap.id + 1} →</button>` : ""}
+            <button class="btn-sec" onclick="irAInicio()">Volver al Mapa de Capítulos</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("final-mapache-slot").innerHTML = crearSvgMapache("celebrate", 92);
+      lanzarFiguritasFestejo("final-mapache-slot");
+    } else {
+      actualizarDockMapache(
+        "encourage",
+        `💪 ¡Casi lo logras (${quizAciertos}/${total})!`,
+        "Necesitas 8/10. Repasemos rápido y lo volvemos a intentar.",
+        false
+      );
+
+      zonaFinal.innerHTML = `
+        <div class="resultado-final-card" style="background:var(--warning-soft); border:2px solid var(--warning);">
+          <div class="avatar-contenedor" id="final-mapache-slot" style="width:110px; height:110px; margin:0 auto 12px; background:#fff; border-radius:24px;"></div>
+          <h2 style="margin:0 0 8px; color:#92400e;">💪 ¡Vamos, tú puedes, May! (${quizAciertos}/${total})</h2>
+          <p style="margin:0 0 18px; color:#92400e; font-size:1rem;">
+            Necesitas <strong>mínimo 8/10 aciertos</strong> para desbloquear el siguiente módulo. Ya viste en qué preguntas hubo duda; ¡en el siguiente intento lo logras seguro!
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn-no-entendi" style="flex:none;" onclick="volverALeccion()">📖 Repasar Capítulo ${cap.id}</button>
+            <button class="btn-primario" style="width:auto;" onclick="abrirQuizActual()">🔄 Reintentar Quiz</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("final-mapache-slot").innerHTML = crearSvgMapache("encourage", 92);
+    }
+  }
+
+  function volverALeccion() {
+    abrirCapitulo(capituloActualId);
+  }
+
+  // =========================================================================
+  // NAVEGACIÓN ENTRE PANTALLAS Y PROGRESO
+  // =========================================================================
+  let progreso = JSON.parse(localStorage.getItem("nutricion_may_progreso")) || {
+    desbloqueados: 1,
+    completados: []
+  };
+  let capituloActualId = 1;
+
+  function guardarProgreso() {
+    localStorage.setItem("nutricion_may_progreso", JSON.stringify(progreso));
+  }
+
+  function cambiarVista(idVista) {
+    document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+    document.getElementById(idVista).classList.add("activa");
+
+    const dock = document.getElementById("mapache-dock");
+    if (idVista === "vista-bienvenida") {
+      dock.classList.add("oculto-en-bienvenida");
+    } else {
+      dock.classList.remove("oculto-en-bienvenida");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function irABienvenida() {
+    document.getElementById("mapache-bienvenida-slot").innerHTML = crearSvgMapache("wave", 118);
+    cambiarVista("vista-bienvenida");
+  }
+
+  function renderizarInicio() {
+    const grid = document.getElementById("grid-capitulos-inicio");
+    grid.innerHTML = "";
+
+    const totalComp = progreso.completados.length;
+    const pct = Math.round((totalComp / CAPITULOS.length) * 100);
+    document.getElementById("texto-progreso").textContent = `Progreso: ${totalComp} de ${CAPITULOS.length} capítulos completados`;
+    document.getElementById("porcentaje-progreso").textContent = `${pct}%`;
+    document.getElementById("barra-progreso").style.width = `${pct}%`;
+
+    CAPITULOS.forEach(cap => {
+      const estaDesbloqueado = cap.id <= progreso.desbloqueados;
+      const estaCompletado = progreso.completados.includes(cap.id);
+
+      let badgeHtml = `<span class="badge-estado badge-lock">🔒 Bloqueado</span>`;
+      if (estaCompletado) badgeHtml = `<span class="badge-estado badge-ok">✅ Completado</span>`;
+      else if (estaDesbloqueado) badgeHtml = `<span class="badge-estado badge-disp">📖 Disponible</span>`;
+
+      const card = document.createElement("div");
+      card.className = `card-cap-inicio ${estaDesbloqueado ? "" : "bloqueado"}`;
+      card.innerHTML = `
+        <div>
+          ${badgeHtml}
+          <h3 style="margin:4px 0 8px; font-size:1.08rem;">${cap.titulo}</h3>
+          <p style="color:var(--muted); font-size:0.89rem; margin:0 0 16px;">${cap.resumen}</p>
+        </div>
+        <button class="btn-primario" ${estaDesbloqueado ? "" : "disabled"} onclick="abrirCapitulo(${cap.id})">
+          ${estaDesbloqueado ? (estaCompletado ? "Repasar Capítulo" : "Comenzar Capítulo") : "Aprueba el anterior (≥8/10)"}
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function irAInicio() {
+    renderizarInicio();
+    actualizarDockMapache(
+      "wave",
+      "🦝 Mapa de Estudio",
+      "Elige tu capítulo disponible, May. ¡Estoy aquí para acompañarte!",
+      false
+    );
+    cambiarVista("vista-inicio");
+  }
+
+  function abrirCapitulo(id) {
+    capituloActualId = id;
+    const cap = CAPITULOS.find(c => c.id === id);
+
+    document.getElementById("header-cap-tag").textContent = `CAPÍTULO ${cap.id} DE ${CAPITULOS.length}`;
+    document.getElementById("titulo-capitulo").textContent = cap.titulo;
+    document.getElementById("contenido-capitulo").innerHTML = cap.html;
+    document.getElementById("btn-ir-quiz").textContent = `✅ Ya entendí el Capítulo ${cap.id} → Ir al Quiz`;
+
+    document.getElementById("panel-refuerzo").classList.remove("abierto");
+    document.getElementById("input-pregunta-chat").value = "";
+    iniciarChatCapitulo(cap);
+
+    actualizarDockMapache(
+      "study",
+      `📖 Estudiando Capítulo ${cap.id}`,
+      "Lee los bloques con calma, May. Si algo no queda claro, toca el botón de abajo.",
+      true
+    );
+    cambiarVista("vista-capitulo");
+  }
+
+  function toggleRefuerzo() {
+    const panel = document.getElementById("panel-refuerzo");
+    const abierto = panel.classList.toggle("abierto");
+    if (abierto) {
+      actualizarDockMapache(
+        "think",
+        "🤔 ¡Platicamos, May!",
+        "Toca un botón rápido o escríbeme tu duda en la conversación.",
+        false
+      );
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      actualizarDockMapache(
+        "study",
+        `📖 Estudiando Capítulo ${capituloActualId}`,
+        "Seguimos leyendo. Cuando termines, presiona «Ya entendí».",
+        true
+      );
+    }
+  }
+
+  function reiniciarProgreso() {
+    if (confirm("¿Seguro que quieres reiniciar el avance al Capítulo 1?")) {
+      progreso = { desbloqueados: 1, completados: [] };
+      guardarProgreso();
+      renderizarInicio();
+    }
+  }
+
+  // Inicializar bienvenida
+  irABienvenida();
+</script>
+</body>
+</html>
